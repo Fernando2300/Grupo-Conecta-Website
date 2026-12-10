@@ -13,7 +13,7 @@ Para a equipa do site. Seguir sempre esta ordem, para não haver erros em produ�
 
 **Nunca fazer push directamente na `main`.** Todo o trabalho acontece em `develop` (ou numa branch `feature/...`) e só vai para a `main` quando estiver testado e aprovado.
 
-A `main` está ligada ao site `grupoconecta.ligados.net` (ficheiro `CNAME`). Tudo o que entra na `main` fica público ao fim de 1 a 2 minutos.
+A `main` está ligada ao site `workshops.gconecta.com` (ficheiro `CNAME`). Tudo o que entra na `main` fica público ao fim de 1 a 2 minutos.
 
 ---
 
