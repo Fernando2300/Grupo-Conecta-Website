@@ -8,7 +8,7 @@
   var CONTACTO_BASE = {
     whatsapp: "244935269451",
     whatsappTexto: "(+244) 935269451",
-    email: "gconecta05angola@gmail.com",
+    email: "workshops@gconecta.com",
     local: "Huambo, Angola",
   };
   var CONTACTO = {
