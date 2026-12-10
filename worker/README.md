@@ -21,7 +21,7 @@ Em **Settings, Bindings, Add, KV namespace**: nome da variável `LIMITES`, names
 | Nome | Valor |
 |---|---|
 | `REPO` | `Fernando2300/Grupo-Conecta-Website` |
-| `ORIGENS` | `https://grupoconecta.ligados.net,http://127.0.0.1:5500` |
+| `ORIGENS` | `https://workshops.gconecta.com,http://127.0.0.1:5500` |
 | `WORKFLOW` | opcional; omissão `pages.yml` |
 | `CLOUDINARY_CLOUD` | `y1pydrcc` |
 
