@@ -1,311 +1,434 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-      <!-- Apple iOS Touch Icon -->
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+    <!-- Apple iOS Touch Icon -->
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="assets/icons/apple-touch-icon.png"
+    />
 
     <!-- Favicons padrão -->
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="assets/icons/favicon-32x32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="assets/icons/favicon-16x16.png"
+    />
 
     <!-- Manifest (para PWA ou atalho Android) -->
-    <link rel="manifest" href="assets/icons/site.webmanifest">
+    <link rel="manifest" href="assets/icons/site.webmanifest" />
 
-
-  <title>Inscrições</title>
+    <title>Inscrições</title>
 
     <link rel="stylesheet" href="css/consentimento.css" />
     <script src="js/consentimento.js" defer></script>
 
     <!-- ✅ intl-tel-input CSS -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.2.1/css/intlTelInput.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.2.1/css/intlTelInput.css"
+    />
 
-  <link rel="stylesheet" href="assets/fontawesome/css/all.min.css" />  
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/footer.css" />
-  <link rel="stylesheet" href="css/style-inscricao.css" />
-  <link rel="stylesheet" href="css/sacolas.css" />
-  <link rel="stylesheet" href="css/pagamento.css">
-  <link rel="stylesheet" href="css/contribuir.css">
-</head>
-<body>
- 
-<!-- ===== Header ===== -->
-<header class="header">
-  <!-- Logo à esquerda (visível no desktop e mobile) -->
-  <a href="index.html">
-    <img src="assets/icons/logoblue.svg" alt="Grupo Conecta logo" class="logo" />
-  </a>
-
-    <!-- Menu de navegação para desktop -->
-  <nav class="desktop-nav">
-    <ul class="desktop-nav-links">
-      <li><a href="/index.html">Início</a></li>
-      <li><a href="sobre.html">Quem Somos</a></li>
-      <li><a href="index.html#courses-section">Programas</a></li>
-      <li><a href="contacto.html">Contacto</a></li>
-    </ul>
-    <a href="inscricao.html" class="join-btn">Inscrever-se</a>
-  </nav>
-
-  <!-- Botão do menu mobile (hambúrguer) -->
-  <button class="menu-btn" aria-label="Abrir menu">
-    <img src="assets/icons/menu-icon.png" alt="" class="menu-icon" />
-  </button>
-</header>
-
-<!-- ===== Mobile Navigation ===== -->
-<nav class="mobile-nav">
-  <div class="mobile-nav-header">
-    <!-- Logo centralizado no menu -->
-     <a href="index.html">
-    <img src="assets/icons/logoblue.svg" alt="Grupo Conecta logo" class="logo" />
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/footer.css" />
+    <link rel="stylesheet" href="css/style-inscricao.css" />
+    <link rel="stylesheet" href="css/sacolas.css" />
+    <link rel="stylesheet" href="css/pagamento.css" />
+    <link rel="stylesheet" href="css/contribuir.css" />
+  </head>
+  <body>
+    <!-- ===== Header ===== -->
+    <header class="header">
+      <!-- Logo à esquerda (visível no desktop e mobile) -->
+      <a href="index.html">
+        <img
+          src="assets/icons/logoblue.svg"
+          alt="Grupo Conecta logo"
+          class="logo"
+        />
       </a>
 
-    <!-- Botão para fechar o menu -->
-    <button class="close-menu" aria-label="Fechar menu">
-      <img src="assets/icons/fecharmenu.png" alt="" />
-    </button>
-  </div>
+      <!-- Menu de navegação para desktop -->
+      <nav class="desktop-nav">
+        <ul class="desktop-nav-links">
+          <li><a href="/index.html">Início</a></li>
+          <li><a href="sobre.html">Quem Somos</a></li>
+          <li><a href="index.html#courses-section">Programas</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+        <a href="inscricao.html" class="join-btn">Inscrever-se</a>
+      </nav>
 
-  <!-- Links do menu -->
-  <ul class="mobile-nav-links">
-    <li><a href="index.html">Início</a></li>
-    <li><a href="sobre.html">Quem Somos</a></li>
-    <li><a href="#courses-section">Cursos e Workshops</a></li>
-    <li><a href="#impact-section">Impacto Social</a></li>
-    <li><a href="contacto.html">Contacto</a></li>
-  </ul>
+      <!-- Botão do menu mobile (hambúrguer) -->
+      <button class="menu-btn" aria-label="Abrir menu">
+        <img src="assets/icons/menu-icon.png" alt="" class="menu-icon" />
+      </button>
+    </header>
 
-  <!-- Botão de destaque no fim do menu -->
-  <a href="inscricao.html" class="join-btn">Inscrever-se no Workshop</a>
-</nav>
+    <!-- ===== Mobile Navigation ===== -->
+    <nav class="mobile-nav">
+      <div class="mobile-nav-header">
+        <!-- Logo centralizado no menu -->
+        <a href="index.html">
+          <img
+            src="assets/icons/logoblue.svg"
+            alt="Grupo Conecta logo"
+            class="logo"
+          />
+        </a>
 
-
-
-
-  <main class="container">
-    <div class="main-grid"><!-- ✅ NOVO wrapper -->
-    <section class="workshop-card">
-      
-
-      <h2 class="workshop-title" id="ws-tema">A carregar…</h2>
-
-      <img id="ws-imagem" class="workshop-img" alt="Workshop - Grupo Conecta" hidden />
-      <div id="ws-imagem-vazia" class="workshop-img-vazia" hidden>Imagem do workshop em breve</div>
-
-      <p class="workshop-descricao" id="ws-descricao"></p>
-
-      <div class="info-box">
-        <div class="info-item">
-          <span class="icon"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span>
-          <div>
-            <strong>Data</strong><br />
-            <span id="ws-data">—</span>
-          </div>
-        </div>
-        <div class="info-item">
-          <span class="icon"><i class="fa-regular fa-clock" aria-hidden="true"></i></span>
-          <div>
-            <strong>Horário</strong><br />
-            <span id="ws-horario">—</span>
-          </div>
-        </div>
-        <div class="info-item">
-          <span class="icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
-          <div>
-            <strong>Local</strong><br />
-            <span id="ws-local">—</span>
-          </div>
-
-        <div class="info-item info-item-certificado">
-          <span class="icon"><i class="fa-solid fa-certificate" aria-hidden="true"></i></span>
-          <div>
-            <strong>Certificado</strong><br />
-            Certificado digital de participação
-          </div>
-        </div>
-        </div>
+        <!-- Botão para fechar o menu -->
+        <button class="close-menu" aria-label="Fechar menu">
+          <img src="assets/icons/fecharmenu.png" alt="" />
+        </button>
       </div>
 
-      <div class="aprendizado-box" id="ws-aprenderao-box" hidden>
-       <h4>O que você vai aprender:</h4>
-       <ul id="ws-aprenderao"></ul>
-     </div>
+      <!-- Links do menu -->
+      <ul class="mobile-nav-links">
+        <li><a href="index.html">Início</a></li>
+        <li><a href="sobre.html">Quem Somos</a></li>
+        <li><a href="#courses-section">Cursos e Workshops</a></li>
+        <li><a href="#impact-section">Impacto Social</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+      </ul>
 
-     <a href="#garanta-vaga" class="ws-btn-inscrever" id="ws-btn-inscrever" hidden>Fazer inscrição</a>
-    </section>
-    
+      <!-- Botão de destaque no fim do menu -->
+      <a href="inscricao.html" class="join-btn">Inscrever-se no Workshop</a>
+    </nav>
 
-    <section class="form-section" id="garanta-vaga">
-      <h3>Garanta sua vaga</h3>
-      <form id="inscricao-form">
-        <label for="nome">Nome Completo (Para certificado)</label>
-        <input type="text" id="nome" name="nome" />
+    <main class="container">
+      <div class="main-grid">
+        <!-- ✅ NOVO wrapper -->
+        <section class="workshop-card">
+          <h2 class="workshop-title" id="ws-tema">A carregar…</h2>
 
-        <!-- <label for="telefone">Telefone (WhatsApp)</label>
+          <img
+            id="ws-imagem"
+            class="workshop-img"
+            alt="Workshop - Grupo Conecta"
+            hidden
+          />
+          <div id="ws-imagem-vazia" class="workshop-img-vazia" hidden>
+            Imagem do workshop em breve
+          </div>
+
+          <p class="workshop-descricao" id="ws-descricao"></p>
+
+          <div class="info-box">
+            <div class="info-item">
+              <span class="icon"
+                ><i class="fa-regular fa-calendar" aria-hidden="true"></i
+              ></span>
+              <div>
+                <strong>Data</strong><br />
+                <span id="ws-data">—</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <span class="icon"
+                ><i class="fa-regular fa-clock" aria-hidden="true"></i
+              ></span>
+              <div>
+                <strong>Horário</strong><br />
+                <span id="ws-horario">—</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <span class="icon"
+                ><i class="fa-solid fa-location-dot" aria-hidden="true"></i
+              ></span>
+              <div>
+                <strong>Local</strong><br />
+                <span id="ws-local">—</span>
+              </div>
+
+              <div class="info-item info-item-certificado">
+                <span class="icon"
+                  ><i class="fa-solid fa-certificate" aria-hidden="true"></i
+                ></span>
+                <div>
+                  <strong>Certificado</strong><br />
+                  Certificado digital de participação
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="aprendizado-box" id="ws-aprenderao-box" hidden>
+            <h4>O que você vai aprender:</h4>
+            <ul id="ws-aprenderao"></ul>
+          </div>
+
+          <a
+            href="#garanta-vaga"
+            class="ws-btn-inscrever"
+            id="ws-btn-inscrever"
+            hidden
+            >Fazer inscrição</a
+          >
+        </section>
+
+        <section class="form-section" id="garanta-vaga">
+          <h3>Garanta sua vaga</h3>
+          <form id="inscricao-form">
+            <label for="nome">Nome Completo (Para certificado)</label>
+            <input type="text" id="nome" name="nome" />
+
+            <!-- <label for="telefone">Telefone (WhatsApp)</label>
         <input type="tel" id="telefone" name="telefone"/> -->
 
-        <label for="telefone">Telefone (WhatsApp)</label>
-        <input type="tel" id="telefone" name="telefone" class="telefone-input" />
-        <!-- ALTERAR AQUI: adicionada class -->
+            <label for="telefone">Telefone (WhatsApp)</label>
+            <input
+              type="tel"
+              id="telefone"
+              name="telefone"
+              class="telefone-input"
+            />
+            <!-- ALTERAR AQUI: adicionada class -->
 
-        <label>Reside em Angola?</label>
-<div class="metodo-opcoes">
-  <label><input type="radio" name="reside" value="sim" checked /> Sim</label>
-  <label><input type="radio" name="reside" value="nao" /> Não</label>
-</div>
+            <label>Reside em Angola?</label>
+            <div class="metodo-opcoes">
+              <label
+                ><input type="radio" name="reside" value="sim" checked />
+                Sim</label
+              >
+              <label
+                ><input type="radio" name="reside" value="nao" /> Não</label
+              >
+            </div>
 
-<div id="provincia-field">
-  <label for="provincia">Província</label>
-  <select id="provincia" name="provincia">
-    <option value="">Selecione a província</option>
-    <option value="Bengo">Bengo</option>
-    <option value="Benguela">Benguela</option>
-    <option value="Bié">Bié</option>
-    <option value="Cabinda">Cabinda</option>
-    <option value="Cuando">Cuando</option>
-    <option value="Cuanza Norte">Cuanza Norte</option>
-    <option value="Cuanza Sul">Cuanza Sul</option>
-    <option value="Cubango">Cubango</option>
-    <option value="Cunene">Cunene</option>
-    <option value="Huambo">Huambo</option>
-    <option value="Huíla">Huíla</option>
-    <option value="Icolo e Bengo">Icolo e Bengo</option>
-    <option value="Luanda">Luanda</option>
-    <option value="Lunda Norte">Lunda Norte</option>
-    <option value="Lunda Sul">Lunda Sul</option>
-    <option value="Malanje">Malanje</option>
-    <option value="Moxico">Moxico</option>
-    <option value="Moxico Leste">Moxico Leste</option>
-    <option value="Namibe">Namibe</option>
-    <option value="Uíge">Uíge</option>
-    <option value="Zaire">Zaire</option>
-  </select>
-</div>
+            <div id="provincia-field">
+              <label for="provincia">Província</label>
+              <select id="provincia" name="provincia">
+                <option value="">Selecione a província</option>
+                <option value="Bengo">Bengo</option>
+                <option value="Benguela">Benguela</option>
+                <option value="Bié">Bié</option>
+                <option value="Cabinda">Cabinda</option>
+                <option value="Cuando">Cuando</option>
+                <option value="Cuanza Norte">Cuanza Norte</option>
+                <option value="Cuanza Sul">Cuanza Sul</option>
+                <option value="Cubango">Cubango</option>
+                <option value="Cunene">Cunene</option>
+                <option value="Huambo">Huambo</option>
+                <option value="Huíla">Huíla</option>
+                <option value="Icolo e Bengo">Icolo e Bengo</option>
+                <option value="Luanda">Luanda</option>
+                <option value="Lunda Norte">Lunda Norte</option>
+                <option value="Lunda Sul">Lunda Sul</option>
+                <option value="Malanje">Malanje</option>
+                <option value="Moxico">Moxico</option>
+                <option value="Moxico Leste">Moxico Leste</option>
+                <option value="Namibe">Namibe</option>
+                <option value="Uíge">Uíge</option>
+                <option value="Zaire">Zaire</option>
+              </select>
+            </div>
 
-<div id="pais-field" class="hidden">
-  <label for="pais">País onde reside</label>
-  <input type="text" id="pais" name="pais" placeholder="Ex.: Portugal" />
-</div>
+            <div id="pais-field" class="hidden">
+              <label for="pais">País onde reside</label>
+              <input
+                type="text"
+                id="pais"
+                name="pais"
+                placeholder="Ex.: Portugal"
+              />
+            </div>
 
+            <label id="valor-rotulo">Valor a Contribuir (mínimo 500 Kz)</label>
+            <div class="valor-botoes">
+              <button type="button" class="valor-btn" data-value="500">
+                500 kz
+              </button>
+              <button type="button" class="valor-btn" data-value="1000">
+                1000 kz
+              </button>
+              <button type="button" class="valor-btn" data-value="2000">
+                2000 kz
+              </button>
+            </div>
+            <input
+              type="number"
+              id="valor"
+              name="valor"
+              placeholder="Quanto deseja contribuir?"
+              min="1"
+            />
 
-        <label id="valor-rotulo">Valor a Contribuir (mínimo 500 Kz)</label>
-        <div class="valor-botoes">
-          <button type="button" class="valor-btn" data-value="500">500 kz</button>
-          <button type="button" class="valor-btn" data-value="1000">1000 kz</button>
-          <button type="button" class="valor-btn" data-value="2000">2000 kz</button>
-        </div>
-        <input type="number" id="valor" name="valor" placeholder="Quanto deseja contribuir?" min="1"/>
+            <label>Como deseja receber o link?</label>
+            <div class="metodo-opcoes">
+              <label
+                ><input type="radio" name="metodo" value="whatsapp" checked />
+                WhatsApp</label
+              >
+              <label
+                ><input type="radio" name="metodo" value="email" />
+                E-mail</label
+              >
+            </div>
 
-        <label>Como deseja receber o link?</label>
-        <div class="metodo-opcoes">
-          <label><input type="radio" name="metodo" value="whatsapp" checked /> WhatsApp</label>
-          <label><input type="radio" name="metodo" value="email" /> E-mail</label>
-        </div>
-
-        <div id="email-field" class="hidden">
-          <label for="email">E-mail</label>
-          <input type="email" id="email" name="email" />
-        </div>
+            <div id="email-field" class="hidden">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" name="email" />
+            </div>
 
             <!-- ✅ INSIRA O SPINNER AQUI -->
             <div id="loading" class="hidden" aria-label="Carregando">
               <div class="spinner"></div>
             </div>
 
-      <!--<button type="submit" class="btn-destaque">Confirmar Inscrição</button>-->
-          
-        <button type="submit" id="btn-inscricao" class="btn-destaque" disabled>A carregar…</button>
-      </form>
+            <!--<button type="submit" class="btn-destaque">Confirmar Inscrição</button>-->
 
-      <div id="erro-global" class="erro-global"></div> <!-- Para mensagem de Erros-->
+            <button
+              type="submit"
+              id="btn-inscricao"
+              class="btn-destaque"
+              disabled
+            >
+              A carregar…
+            </button>
+          </form>
 
+          <div id="erro-global" class="erro-global"></div>
+          <!-- Para mensagem de Erros-->
+        </section>
+      </div>
+      <!--Wrapper-->
 
-    </section>
-  </div> <!--Wrapper-->
+      <!-- Sacolas Eco Conecta, versão compacta (dados em data/site.json) -->
+      <section
+        class="sacolas-section"
+        id="sacolas-section"
+        data-sacolas="compacta"
+      ></section>
 
-  <!-- Sacolas Eco Conecta, versão compacta (dados em data/site.json) -->
-  <section class="sacolas-section" id="sacolas-section" data-sacolas="compacta"></section>
-
-   <!-- <div id="loading" class="hidden" aria-label="Carregando">
+      <!-- <div id="loading" class="hidden" aria-label="Carregando">
   <div class="spinner"></div>
 </div> -->
 
+      <!-- Confirmação (workshop gratuito, sem contribuição) -->
+      <section id="confirmacao-section" class="pagamento-section hidden">
+        <h3>Inscrição confirmada!</h3>
+        <p class="descricao-pagamento">
+          Este workshop é gratuito e não precisa de efectuar nenhum pagamento.
+        </p>
+        <p class="descricao-pagamento">
+          Para receber o link e as informações do workshop, envie-nos a sua
+          inscrição clicando no botão abaixo:
+        </p>
+        <div class="envio-comprovativo">
+          <a
+            id="conf-whatsapp"
+            class="btn-wa"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            >Enviar via WhatsApp</a
+          >
+          <a id="conf-email" class="link-email" href="#">Enviar por E-mail</a>
+        </div>
+        <p class="descricao-pagamento">
+          Se quiser, também pode contribuir para as sacolas reutilizáveis:
+        </p>
+        <a
+          class="sacolas-botao"
+          href="inscricao.html?contribuir=1"
+          data-contribuir
+          >Contribuir</a
+        >
+      </section>
 
-<!-- Confirmação (workshop gratuito, sem contribuição) -->
-<section id="confirmacao-section" class="pagamento-section hidden">
-  <h3>Inscrição confirmada!</h3>
-  <p class="descricao-pagamento">Este workshop é gratuito e não precisa de efectuar nenhum pagamento.</p>
-  <p class="descricao-pagamento">Para receber o link e as informações do workshop, envie-nos a sua inscrição clicando no botão abaixo:</p>
-  <div class="envio-comprovativo">
-    <a id="conf-whatsapp" class="btn-wa" href="#" target="_blank" rel="noopener">Enviar via WhatsApp</a>
-    <a id="conf-email" class="link-email" href="#">Enviar por E-mail</a>
-  </div>
-  <p class="descricao-pagamento">Se quiser, também pode contribuir para as sacolas reutilizáveis:</p>
-  <a class="sacolas-botao" href="inscricao.html?contribuir=1" data-contribuir>Contribuir</a>
-</section>
+      <!--Pagamento Section Novo3-->
 
-<!--Pagamento Section Novo3-->
-
-<section id="pagamento-section" class="pagamento-section hidden"> <!--hidden-->
-  <h3 id="pg-titulo">Obrigado por se inscrever!</h3>
-   <p class="descricao-pagamento">Escolha a forma de pagamento que preferir:</p>
-   <div id="pg-metodos"></div>
-   <div class="pagamento-dados">
-     <p class="nota" id="pg-nota">Após efectuar o pagamento, envie o seu comprovativo clicando no botão abaixo para confirmar a inscrição.</p>
-   </div>
-
-  <div class="envio-comprovativo">
-    <a id="link-whatsapp" class="btn-wa" href="https://wa.me/244935269451?text=Olá%2C%20segue%20meu%20comprovativo%20do%20workshop" target="_blank">
-      Enviar via WhatsApp
-    </a>
-    <a id="link-email" class="link-email" href="#">
-      Enviar por E-mail
-    </a>
-  </div>
-</section>
-
-  </main>
-
-    <footer>
-
-        <div class="footer-conecta">
-            <h2 class="conecta-title">Fique conectado</h2>
-            <h3>Redes Sociais</h3>
-            <div class="social-icons">
-                <a href="https://www.facebook.com/profile.php?id=61565351349400" aria-label="Facebook"><img src="assets/icons/Facebook.svg" alt="Facebook"></a>
-                <a href="#" aria-label="Twitter"><img src="assets/icons/Twitter.svg" alt="Twitter"></a>
-                <!--<a href="#" aria-label="Instagram"><img src="assets/icons/Instagram.svg" alt="Instagram"></a>-->
-                <a href="https://www.linkedin.com/company/grupoconecta-angola/" aria-label="LinkedIn"><img src="assets/icons/LinkedIn.svg" alt="LinkedIn"></a>
-                <a href="https://youtube.com/@grupoconecta-n4t" aria-label="YouTube"><img src="assets/icons/YouTube.svg" alt="YouTube"></a>
-            </div>
-
-            <!-- Novo bloco com ícone e número -->
-            <a href="https://wa.me/244935269451?text=Olá%2C%20gostaria%20de%20receber%20uma%20informação" 
-                class="contact-whatsapp" target="_blank" aria-label="Conversar no WhatsApp">
-                <img src="assets/icons/Whatsapp-png.svg" alt="WhatsApp icon">
-                <span>(+244) 935269451</span>
-            </a>
-
+      <section id="pagamento-section" class="pagamento-section hidden">
+        <!--hidden-->
+        <h3 id="pg-titulo">Obrigado por se inscrever!</h3>
+        <p class="descricao-pagamento">
+          Escolha a forma de pagamento que preferir:
+        </p>
+        <div id="pg-metodos"></div>
+        <div class="pagamento-dados">
+          <p class="nota" id="pg-nota">
+            Após efectuar o pagamento, envie o seu comprovativo clicando no
+            botão abaixo para confirmar a inscrição.
+          </p>
         </div>
 
-        <!-- Bloco: Informações legais e créditos -->
-        <div id="site-footer"></div>
+        <div class="envio-comprovativo">
+          <a
+            id="link-whatsapp"
+            class="btn-wa"
+            href="https://wa.me/244935269451?text=Olá%2C%20segue%20meu%20comprovativo%20do%20workshop"
+            target="_blank"
+          >
+            Enviar via WhatsApp
+          </a>
+          <a id="link-email" class="link-email" href="#"> Enviar por E-mail </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-conecta">
+        <h2 class="conecta-title">Fique conectado</h2>
+        <h3>Redes Sociais</h3>
+        <div class="social-icons">
+          <a
+            href="https://www.facebook.com/profile.php?id=61565351349400"
+            aria-label="Facebook"
+            ><img src="assets/icons/Facebook.svg" alt="Facebook"
+          /></a>
+          <a
+            href="https://www.instagram.com/grupoconectaangola/"
+            aria-label="Instagram"
+            ><img src="assets/icons/Instagram.svg" alt="Instagram"
+          /></a>
+          <!--<a href="https://www.instagram.com/grupoconectaangola/" aria-label="Instagram"><img src="assets/icons/Instagram.svg" alt="Instagram"></a>-->
+          <a
+            href="https://www.linkedin.com/company/grupoconectaangola/"
+            aria-label="LinkedIn"
+            ><img src="assets/icons/LinkedIn.svg" alt="LinkedIn"
+          /></a>
+          <a href="https://youtube.com/@gconecta" aria-label="YouTube"
+            ><img src="assets/icons/YouTube.svg" alt="YouTube"
+          /></a>
+        </div>
+
+        <!-- Novo bloco com ícone e número -->
+        <a
+          href="https://wa.me/244935269451?text=Olá%2C%20gostaria%20de%20receber%20uma%20informação"
+          class="contact-whatsapp"
+          target="_blank"
+          aria-label="Conversar no WhatsApp"
+        >
+          <img src="assets/icons/Whatsapp-png.svg" alt="WhatsApp icon" />
+          <span>(+244) 935269451</span>
+        </a>
+      </div>
+
+      <!-- Bloco: Informações legais e créditos -->
+      <div id="site-footer"></div>
     </footer>
 
-  <script src="js/base.js"></script>
-  <script src="js/footer.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/sacolas.js"></script>
-  <script src="js/pagamento.js"></script>
-  <script src="js/contribuir.js"></script>
-  <script src="js/inscricao.js"></script>
-  <!-- ✅ intl-tel-input JS -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.2.1/js/intlTelInput.min.js"></script>
-
-</body>
+    <script src="js/base.js"></script>
+    <script src="js/footer.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/sacolas.js"></script>
+    <script src="js/pagamento.js"></script>
+    <script src="js/contribuir.js"></script>
+    <script src="js/inscricao.js"></script>
+    <!-- ✅ intl-tel-input JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.2.1/js/intlTelInput.min.js"></script>
+  </body>
 </html>
