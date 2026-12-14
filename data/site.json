@@ -1,5 +1,5 @@
 {
-  "workshopActivo": "ws7",
+  "workshopActivo": "ws8",
   "videosDestaque": [
     "ws7",
     "ws6",
@@ -231,6 +231,31 @@
       "arrecadado": 19000,
       "mulheres": 23,
       "homens": 44
+    },
+    {
+      "id": "ws8",
+      "numero": 8,
+      "tema": "Do Zero às Criptomoedas: Como Funcionam, Como Começar e Que Oportunidades Existem para os Jovens?",
+      "orador": "Simão Hossi",
+      "descricao": "Participe no workshop com <strong>Simão Hossi</strong>, orador da <strong>3.ª Edição</strong> da 2.ª Temporada dos Workshops Conecta, com moderação de <strong>Márcia Lourenço</strong>. Empreendedor, especialista em Finanças Descentralizadas e CEO da LombongoExchange, Simão Hossi irá partilhar conhecimentos sobre o universo das criptomoedas, abordando o seu funcionamento, as formas de começar a utilizá-las e as oportunidades que podem representar para os jovens. Será uma oportunidade para conhecer melhor as aplicações das criptomoedas, compreender o papel das carteiras digitais e reflectir sobre a segurança e a protecção dos recursos digitais.",
+      "resumo": "Descubra como funcionam as criptomoedas, como começar a utilizá-las e que oportunidades podem representar para os jovens, conhecendo também os cuidados essenciais neste universo digital.",
+      "data": "2026-12-20",
+      "horaInicio": "16:00",
+      "horaFim": "17:50",
+      "local": "Online – Zoom",
+      "imagem": "https://res.cloudinary.com/y1pydrcc/image/upload/v1797235078/xa29zbehi3dnmsmgxrsk.webp",
+      "inscricoes": "abertas",
+      "video": "",
+      "lote": 1,
+      "valorMinimo": 0,
+      "aprenderao": [
+        "1.\tO que são criptomoedas, como funcionam e qual é o papel da tecnologia que lhes dá suporte",
+        "2.\tComo funcionam as carteiras digitais e como realizar e compreender transacções com activos digitais",
+        "3.\tComo começar a utilizar criptomoedas, conhecendo as suas aplicações e oportunidades no dia-a-dia e na economia digital",
+        "4.\tQuais são os principais riscos e cuidados de segurança para proteger carteiras, acessos e recursos digitais"
+      ],
+      "participantes": 0,
+      "arrecadado": 0
     }
   ]
 }
