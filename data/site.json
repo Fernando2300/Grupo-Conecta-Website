@@ -245,7 +245,7 @@
       "local": "Online – Zoom",
       "imagem": "https://res.cloudinary.com/y1pydrcc/image/upload/v1797235078/xa29zbehi3dnmsmgxrsk.webp",
       "inscricoes": "encerradas",
-      "video": "",
+      "video": "https://www.youtube.com/watch?v=MspH-Ta2Uvo",
       "lote": 1,
       "valorMinimo": 0,
       "aprenderao": [
@@ -254,8 +254,10 @@
         "3.\tComo começar a utilizar criptomoedas, conhecendo as suas aplicações e oportunidades no dia-a-dia e na economia digital",
         "4.\tQuais são os principais riscos e cuidados de segurança para proteger carteiras, acessos e recursos digitais"
       ],
-      "participantes": 0,
-      "arrecadado": 0
+      "participantes": 90,
+      "arrecadado": 9100,
+      "mulheres": 8,
+      "homens": 82
     }
   ]
 }
