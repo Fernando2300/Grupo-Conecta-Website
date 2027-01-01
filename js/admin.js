@@ -147,6 +147,14 @@
 
   var RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var RE_WA = /^244\d{9}$/;
+  var MAX_VIDEOS = 6; // vídeos em destaque na página inicial
+  var MAX_BANNERS_LIVRES = 5;
+  var BANNERS_FIXOS = ["principal", "workshop", "sacolas"];
+  var BANNER_MAX_TITULO = 120;
+  var BANNER_MAX_TEXTO = 240;
+  var BANNER_MAX_BOTAO = 30;
+  // Link https ou página do site (pagina.html, #seccao); igual a js/banners.js
+  var RE_LINK_BANNER = /^(https:\/\/\S+|#[\w-]+|[\w-]+\.html([?#]\S*)?)$/i;
 
   function dataValida(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
@@ -164,6 +172,88 @@
       "Workshop " +
       (w.numero !== undefined && w.numero !== "" ? w.numero : w.id)
     );
+  }
+
+  // Banners do topo da página inicial. Os três fixos ("principal", "workshop"
+  // e "sacolas") só têm ordem e estado; os "livre" têm conteúdo próprio.
+  // Um banner livre desligado pode ficar incompleto, mas nunca com links maus.
+  function validarBanners(lista, e) {
+    if (lista === undefined) return;
+    if (!Array.isArray(lista)) {
+      e("banners", "Banners inválidos.");
+      return;
+    }
+    var fixos = {};
+    var livres = 0;
+    lista.forEach(function (b, i) {
+      var p = "banners." + i + ".";
+      var r = "Banner " + (i + 1) + ": ";
+      if (!b || typeof b !== "object" || Array.isArray(b)) {
+        e("banners", r + "formato inválido.");
+        return;
+      }
+      if (b.activo !== undefined && typeof b.activo !== "boolean")
+        e(p + "activo", r + "estado inválido.");
+      if (b.tipo !== "livre") {
+        if (BANNERS_FIXOS.indexOf(b.tipo) === -1)
+          e("banners", r + "tipo desconhecido.");
+        else if (fixos[b.tipo]) e("banners", r + "está repetido.");
+        fixos[b.tipo] = true;
+        return;
+      }
+      livres++;
+      var t = {};
+      var textoMau = false;
+      ["titulo", "texto", "imagem", "botaoTexto", "botaoLink"].forEach(
+        function (c) {
+          if (b[c] !== undefined && typeof b[c] !== "string") {
+            textoMau = true;
+            e(p + c, r + "o campo '" + c + "' tem de ser texto.");
+          }
+          t[c] = String(b[c] || "").trim();
+        },
+      );
+      if (textoMau) return;
+      if (t.titulo.length > BANNER_MAX_TITULO)
+        e(
+          p + "titulo",
+          r + "o título tem mais de " + BANNER_MAX_TITULO + " caracteres.",
+        );
+      if (t.texto.length > BANNER_MAX_TEXTO)
+        e(
+          p + "texto",
+          r + "o texto tem mais de " + BANNER_MAX_TEXTO + " caracteres.",
+        );
+      if (t.botaoTexto.length > BANNER_MAX_BOTAO)
+        e(
+          p + "botaoTexto",
+          r + "o botão tem mais de " + BANNER_MAX_BOTAO + " caracteres.",
+        );
+      if (t.imagem && !/^(https:\/\/|assets\/)\S+$/i.test(t.imagem))
+        e(
+          p + "imagem",
+          r +
+            "a imagem tem de ser um link (https://…) ou um caminho em assets/.",
+        );
+      if (t.botaoLink && !RE_LINK_BANNER.test(t.botaoLink))
+        e(
+          p + "botaoLink",
+          r +
+            "o link tem de começar por https:// ou ser uma página do site (ex.: inscricao.html).",
+        );
+      if (b.activo === false) return;
+      if (!t.titulo) e(p + "titulo", r + "falta o título.");
+      if (!t.imagem) e(p + "imagem", r + "falta a imagem.");
+      if (t.botaoTexto && !t.botaoLink)
+        e(p + "botaoLink", r + "falta o link do botão.");
+      if (t.botaoLink && !t.botaoTexto)
+        e(p + "botaoTexto", r + "falta o texto do botão.");
+    });
+    if (livres > MAX_BANNERS_LIVRES)
+      e(
+        "banners",
+        "Só pode ter até " + MAX_BANNERS_LIVRES + " banners próprios.",
+      );
   }
 
   // Devolve { erros: [{path, msg}], avisos: [{path, msg}] }
@@ -294,8 +384,11 @@
       if (!Array.isArray(vd))
         e("videosDestaque", "Vídeos em destaque inválidos.");
       else {
-        if (vd.length > 3)
-          e("videosDestaque", "Só pode escolher até 3 vídeos em destaque.");
+        if (vd.length > MAX_VIDEOS)
+          e(
+            "videosDestaque",
+            "Só pode escolher até " + MAX_VIDEOS + " vídeos em destaque.",
+          );
         vd.forEach(function (id) {
           var w = ws.filter(function (x) {
             return x.id === id;
@@ -317,6 +410,9 @@
           e("videosDestaque", "Há vídeos repetidos nos destaques.");
       }
     }
+
+    // Banners
+    validarBanners(d.banners, e);
 
     // Campanha
     var c = d.campanha || {};
@@ -463,6 +559,15 @@
           })
           .filter(Boolean);
     });
+    if (Array.isArray(o.banners))
+      o.banners.forEach(function (b) {
+        if (b.tipo === "principal" || b.activo === undefined) b.activo = true;
+        ["titulo", "texto", "imagem", "botaoTexto", "botaoLink"].forEach(
+          function (k) {
+            if (typeof b[k] === "string") b[k] = b[k].trim();
+          },
+        );
+      });
     var c = o.campanha || {};
     ["loteActivo", "meta", "outrosValores"].forEach(function (k) {
       var n = numOuNull(c[k]);
@@ -1046,6 +1151,7 @@
   var TABS = [
     ["workshops", "Workshops", "fa-solid fa-chalkboard-user", renderWorkshops],
     ["campanha", "Campanha", "fa-solid fa-bag-shopping", renderCampanha],
+    ["banners", "Banners", "fa-solid fa-images", renderBanners],
     ["videos", "Vídeos em destaque", "fa-brands fa-youtube", renderVideos],
     [
       "estatisticas",
@@ -1635,7 +1741,10 @@
     c.appendChild(
       el("p", {
         class: "ad-ajuda",
-        text: "Escolha até 3 workshops com vídeo e a ordem. Sem escolha, aparecem os 3 mais recentes.",
+        text:
+          "Escolha até " +
+          MAX_VIDEOS +
+          " workshops com vídeo e a ordem. Se escolher menos, a página completa com os mais recentes.",
       }),
     );
     var ul = el("ul", { class: "ad-lista" });
@@ -1706,7 +1815,10 @@
         ul.appendChild(
           el("li", {
             class: "ad-nota",
-            text: "Nenhum escolhido: aparecem os 3 vídeos mais recentes.",
+            text:
+              "Nenhum escolhido: aparecem os " +
+              MAX_VIDEOS +
+              " vídeos mais recentes.",
           }),
         );
       sel.textContent = "";
@@ -1725,7 +1837,7 @@
           }),
         );
       });
-      linhaAdd.hidden = !livres.length || lista.length >= 3;
+      linhaAdd.hidden = !livres.length || lista.length >= MAX_VIDEOS;
     }
     function mover(k, d) {
       var x = dados.videosDestaque.splice(k, 1)[0];
@@ -1739,7 +1851,7 @@
         "Acrescentar",
         "ad-btn-sec",
         function () {
-          if (!sel.value || dados.videosDestaque.length >= 3) return;
+          if (!sel.value || dados.videosDestaque.length >= MAX_VIDEOS) return;
           dados.videosDestaque.push(sel.value);
           alterou();
           pintar();
@@ -1749,6 +1861,206 @@
     );
     c.appendChild(linhaAdd);
     pintar();
+    caixa.appendChild(c);
+  }
+
+  /* ----------------------------------------------------------
+     6.3b Banners (slides do topo da página inicial)
+     ---------------------------------------------------------- */
+  function renderBanners(caixa) {
+    // Junta os três fixos se ainda não existirem em site.json
+    dados.banners = SiteData.banners(dados);
+    var c = el(
+      "div",
+      { class: "ad-cartao" },
+      el("h3", { text: "Banners do topo da página inicial" }),
+      el("p", {
+        class: "ad-ajuda",
+        text:
+          "Aparecem por esta ordem. Pode acrescentar até " +
+          MAX_BANNERS_LIVRES +
+          " banners seus. Um banner desligado fica guardado, mas não aparece no site.",
+      }),
+    );
+    var lista = el("div", { "data-path": "banners" });
+    c.appendChild(lista);
+
+    function descricao(b) {
+      if (b.tipo === "principal")
+        return [
+          "Principal",
+          "«Transforme seu potencial em realidade». Está sempre ligado.",
+        ];
+      if (b.tipo === "sacolas")
+        return [
+          "Sacolas",
+          "Usa a imagem do separador Campanha e abre a janela Contribuir.",
+        ];
+      if (b.tipo === "workshop") {
+        var w = dados.workshops.filter(function (x) {
+          return x.id === dados.workshopActivo;
+        })[0];
+        return [
+          "Workshop activo",
+          "Só aparece com inscrições abertas. Agora: " +
+            (w
+              ? rotuloWs(w) + ", inscrições " + w.inscricoes + "."
+              : "nenhum workshop activo."),
+        ];
+      }
+      return ["Banner próprio", ""];
+    }
+
+    function icoBotao(rotulo, classe, desligado, aoClicar) {
+      return el(
+        "button",
+        {
+          type: "button",
+          class: "ad-ico",
+          "aria-label": rotulo,
+          disabled: desligado,
+          onclick: aoClicar,
+        },
+        icone(classe),
+      );
+    }
+
+    function cartao(b, i) {
+      var d = descricao(b);
+      var livre = b.tipo === "livre";
+      var check = el("input", {
+        type: "checkbox",
+        id: "ad-banner-" + i,
+        checked: b.activo,
+        disabled: b.tipo === "principal",
+      });
+      check.addEventListener("change", function () {
+        b.activo = check.checked;
+        alterou();
+      });
+      var P = function (k) {
+        return ["banners", i, k];
+      };
+      return el(
+        "div",
+        { class: "ad-metodo" },
+        el(
+          "div",
+          { class: "ad-item" },
+          el("span", { class: "ad-ws-num", text: String(i + 1) }),
+          el("strong", { class: "ad-item-texto", text: d[0] }),
+          el(
+            "span",
+            { class: "ad-campo ad-campo-check" },
+            check,
+            el("label", { for: "ad-banner-" + i, text: "Ligado" }),
+          ),
+          icoBotao("Subir", "fa-solid fa-arrow-up", i === 0, function () {
+            mover(i, -1);
+          }),
+          icoBotao(
+            "Descer",
+            "fa-solid fa-arrow-down",
+            i === dados.banners.length - 1,
+            function () {
+              mover(i, 1);
+            },
+          ),
+          livre
+            ? icoBotao("Remover", "fa-solid fa-xmark", false, function () {
+                confirmar(
+                  "Remover este banner?",
+                  el("p", { text: b.titulo || "Banner sem título" }),
+                  "Remover",
+                ).then(function (sim) {
+                  if (!sim) return;
+                  dados.banners.splice(i, 1);
+                  alterou();
+                  pintar();
+                });
+              })
+            : null,
+        ),
+        d[1] ? el("p", { class: "ad-ajuda", text: d[1] }) : null,
+        livre
+          ? el(
+              "div",
+              { class: "ad-grelha c2" },
+              campo({
+                rotulo: "Título",
+                path: P("titulo"),
+                largo: true,
+                ajuda: "Até " + BANNER_MAX_TITULO + " caracteres.",
+              }),
+              campo({
+                rotulo: "Texto (opcional)",
+                path: P("texto"),
+                tipo: "textarea",
+                linhas: 2,
+                largo: true,
+                ajuda: "Até " + BANNER_MAX_TEXTO + " caracteres.",
+              }),
+              campo({
+                rotulo: "Texto do botão (opcional)",
+                path: P("botaoTexto"),
+                ajuda: "Até " + BANNER_MAX_BOTAO + " caracteres.",
+              }),
+              campo({
+                rotulo: "Link do botão",
+                path: P("botaoLink"),
+                placeholder: "https://… ou inscricao.html",
+              }),
+              campoImagem({
+                rotulo: "Imagem",
+                path: P("imagem"),
+                ajuda:
+                  "De preferência na horizontal (1200 x 800). Carregue uma imagem ou cole um link.",
+                placeholder: "https://…",
+              }),
+            )
+          : null,
+      );
+    }
+
+    function mover(i, d) {
+      var x = dados.banners.splice(i, 1)[0];
+      dados.banners.splice(i + d, 0, x);
+      alterou();
+      pintar();
+    }
+
+    var acrescentar = botao(
+      "Acrescentar banner",
+      "ad-btn-sec",
+      function () {
+        dados.banners.push({
+          tipo: "livre",
+          activo: true,
+          titulo: "",
+          texto: "",
+          imagem: "",
+          botaoTexto: "",
+          botaoLink: "",
+        });
+        alterou();
+        pintar();
+        lista.lastChild.querySelector("input[type=text]").focus();
+      },
+      "fa-solid fa-plus",
+    );
+
+    function pintar() {
+      lista.textContent = "";
+      dados.banners.forEach(function (b, i) {
+        lista.appendChild(cartao(b, i));
+      });
+      acrescentar.hidden =
+        dados.banners.filter(function (b) {
+          return b.tipo === "livre";
+        }).length >= MAX_BANNERS_LIVRES;
+    }
+    pintar();
+    c.appendChild(el("div", { class: "ad-ws-acoes" }, acrescentar));
     caixa.appendChild(c);
   }
 

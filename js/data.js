@@ -147,6 +147,33 @@ const SiteData = (() => {
     };
   }
 
+  // Banners do topo da página inicial, pela ordem definida no painel.
+  // "principal", "workshop" e "sacolas" existem sempre (se faltarem em
+  // site.json, são acrescentados); "livre" são os criados no painel.
+  // O principal nunca se desliga, para o topo não ficar vazio.
+  const BANNERS_FIXOS = ["principal", "workshop", "sacolas"];
+
+  function banners(dados) {
+    const vistos = {};
+    const lista = (Array.isArray(dados.banners) ? dados.banners : [])
+      .filter((b) => {
+        if (!b || typeof b !== "object") return false;
+        if (b.tipo === "livre") return true;
+        if (!BANNERS_FIXOS.includes(b.tipo) || vistos[b.tipo]) return false;
+        vistos[b.tipo] = true;
+        return true;
+      })
+      .map((b) => ({
+        ...b,
+        activo: b.tipo === "principal" || b.activo !== false,
+      }));
+    if (!vistos.principal) lista.unshift({ tipo: "principal", activo: true });
+    ["workshop", "sacolas"].forEach((tipo) => {
+      if (!vistos[tipo]) lista.push({ tipo, activo: true });
+    });
+    return lista;
+  }
+
   return {
     carregar,
     formatarData,
@@ -157,5 +184,6 @@ const SiteData = (() => {
     valorMinimo,
     resumo,
     generoGlobal,
+    banners,
   };
 })();

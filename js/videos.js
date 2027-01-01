@@ -6,7 +6,7 @@
 
    Uso no HTML:
    <section class="videos-section" id="videos-section"
-            data-videos-limite="3"></section>      (página inicial: os de "videosDestaque" ou, sem lista, os 3 mais recentes)
+            data-videos-limite="6"></section>      (página inicial: os de "videosDestaque", completados com os mais recentes)
    <section class="videos-section" id="videos-section"
             data-videos-limite="todos"></section>  (página workshops-gravados.html)
    ============================================================ */
@@ -121,14 +121,13 @@
     let visiveis = todos.slice(0, limite);
 
     // Página inicial: se "videosDestaque" (lista ordenada de ids de workshops)
-    // existir em site.json, mostra esses, pela ordem escolhida (máx. "limite").
-    // Sem lista, ou sem vídeos válidos nela, mostra os mais recentes.
+    // existir em site.json, mostra esses primeiro, pela ordem escolhida, e
+    // completa com os mais recentes até ao limite.
     if (limiteAttr !== "todos" && Array.isArray(dados.videosDestaque)) {
       const escolhidos = dados.videosDestaque
         .map((id) => todos.find((v) => v.wsId === id))
-        .filter(Boolean)
-        .slice(0, limite);
-      if (escolhidos.length) visiveis = escolhidos;
+        .filter(Boolean);
+      visiveis = [...new Set([...escolhidos, ...todos])].slice(0, limite);
     }
 
     const recipiente = criar("div", "videos-container");
@@ -147,6 +146,13 @@
 
     const grelha = criar("div", "videos-grid");
     visiveis.forEach((v) => grelha.appendChild(criarCartao(v)));
+    // Página inicial, no telemóvel: dois cartões e o resto num carrossel
+    // (no computador o carrossel não existe: ver css/videos.css)
+    if (limiteAttr !== "todos" && visiveis.length > 3) {
+      const carrossel = criar("div", "videos-carrossel");
+      carrossel.append(...[...grelha.children].slice(2));
+      grelha.appendChild(carrossel);
+    }
     recipiente.appendChild(grelha);
 
     if (todos.length > visiveis.length) {
