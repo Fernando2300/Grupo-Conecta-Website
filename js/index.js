@@ -104,11 +104,11 @@ adiciona "open" (mobileNav.classList.add("open")). -> Troque “open” por “a
     //</img><img src="${course.image}" alt="${course.title}" class="course-image" loading="lazy">
     //card.innerHTML = `
     card.innerHTML = `
-      ${badgeHTML}
       <img src="${course.image}" alt="${course.title}" class="course-image" loading="lazy">
 
     <div class="course-content">
       <div class="card-left-line"></div>
+      ${badgeHTML}
       <h3 class="course-title">${course.title}</h3>
       <p class="course-description">${course.description}</p>
       ${buttonHTML}
