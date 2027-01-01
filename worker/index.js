@@ -509,6 +509,14 @@ function seccoesAlteradas(antes, depois) {
    ========================================================== */
 var RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 var RE_WA = /^244\d{9}$/;
+var MAX_VIDEOS = 6; // vídeos em destaque na página inicial
+var MAX_BANNERS_LIVRES = 5;
+var BANNERS_FIXOS = ["principal", "workshop", "sacolas"];
+var BANNER_MAX_TITULO = 120;
+var BANNER_MAX_TEXTO = 240;
+var BANNER_MAX_BOTAO = 30;
+// Link https ou página do site (pagina.html, #seccao); igual a js/banners.js
+var RE_LINK_BANNER = /^(https:\/\/\S+|#[\w-]+|[\w-]+\.html([?#]\S*)?)$/i;
 
 function numOuNull(v) {
   if (v === undefined || v === null || v === "") return null;
@@ -599,6 +607,13 @@ function validarEstrutura(d) {
       }))
   )
     e.push("Os vídeos em destaque são inválidos.");
+  if (
+    d.banners !== undefined &&
+    (!Array.isArray(d.banners) ||
+      d.banners.length > 20 ||
+      !d.banners.every(ehObj))
+  )
+    e.push("Os banners são inválidos.");
   var longo = false;
   (function andar(v, n) {
     if (longo || n > 8) {
@@ -618,6 +633,87 @@ function validarEstrutura(d) {
   })(d, 0);
   if (longo) e.push("Há textos demasiado longos ou dados demasiado aninhados.");
   return e;
+}
+
+// Banners do topo da página inicial. Os três fixos ("principal", "workshop"
+// e "sacolas") só têm ordem e estado; os "livre" têm conteúdo próprio.
+// Um banner livre desligado pode ficar incompleto, mas nunca com links maus.
+function validarBanners(lista, e) {
+  if (lista === undefined) return;
+  if (!Array.isArray(lista)) {
+    e("banners", "Banners inválidos.");
+    return;
+  }
+  var fixos = {};
+  var livres = 0;
+  lista.forEach(function (b, i) {
+    var p = "banners." + i + ".";
+    var r = "Banner " + (i + 1) + ": ";
+    if (!b || typeof b !== "object" || Array.isArray(b)) {
+      e("banners", r + "formato inválido.");
+      return;
+    }
+    if (b.activo !== undefined && typeof b.activo !== "boolean")
+      e(p + "activo", r + "estado inválido.");
+    if (b.tipo !== "livre") {
+      if (BANNERS_FIXOS.indexOf(b.tipo) === -1)
+        e("banners", r + "tipo desconhecido.");
+      else if (fixos[b.tipo]) e("banners", r + "está repetido.");
+      fixos[b.tipo] = true;
+      return;
+    }
+    livres++;
+    var t = {};
+    var textoMau = false;
+    ["titulo", "texto", "imagem", "botaoTexto", "botaoLink"].forEach(
+      function (c) {
+        if (b[c] !== undefined && typeof b[c] !== "string") {
+          textoMau = true;
+          e(p + c, r + "o campo '" + c + "' tem de ser texto.");
+        }
+        t[c] = String(b[c] || "").trim();
+      },
+    );
+    if (textoMau) return;
+    if (t.titulo.length > BANNER_MAX_TITULO)
+      e(
+        p + "titulo",
+        r + "o título tem mais de " + BANNER_MAX_TITULO + " caracteres.",
+      );
+    if (t.texto.length > BANNER_MAX_TEXTO)
+      e(
+        p + "texto",
+        r + "o texto tem mais de " + BANNER_MAX_TEXTO + " caracteres.",
+      );
+    if (t.botaoTexto.length > BANNER_MAX_BOTAO)
+      e(
+        p + "botaoTexto",
+        r + "o botão tem mais de " + BANNER_MAX_BOTAO + " caracteres.",
+      );
+    if (t.imagem && !/^(https:\/\/|assets\/)\S+$/i.test(t.imagem))
+      e(
+        p + "imagem",
+        r + "a imagem tem de ser um link (https://…) ou um caminho em assets/.",
+      );
+    if (t.botaoLink && !RE_LINK_BANNER.test(t.botaoLink))
+      e(
+        p + "botaoLink",
+        r +
+          "o link tem de começar por https:// ou ser uma página do site (ex.: inscricao.html).",
+      );
+    if (b.activo === false) return;
+    if (!t.titulo) e(p + "titulo", r + "falta o título.");
+    if (!t.imagem) e(p + "imagem", r + "falta a imagem.");
+    if (t.botaoTexto && !t.botaoLink)
+      e(p + "botaoLink", r + "falta o link do botão.");
+    if (t.botaoLink && !t.botaoTexto)
+      e(p + "botaoTexto", r + "falta o texto do botão.");
+  });
+  if (livres > MAX_BANNERS_LIVRES)
+    e(
+      "banners",
+      "Só pode ter até " + MAX_BANNERS_LIVRES + " banners próprios.",
+    );
 }
 
 // Devolve { erros: [{path,msg}], avisos: [{path,msg}] } (igual ao painel)
@@ -708,8 +804,11 @@ function validar(d) {
     if (!Array.isArray(vd))
       e("videosDestaque", "Vídeos em destaque inválidos.");
     else {
-      if (vd.length > 3)
-        e("videosDestaque", "Só pode escolher até 3 vídeos em destaque.");
+      if (vd.length > MAX_VIDEOS)
+        e(
+          "videosDestaque",
+          "Só pode escolher até " + MAX_VIDEOS + " vídeos em destaque.",
+        );
       vd.forEach(function (id) {
         var w = ws.filter(function (x) {
           return x.id === id;
@@ -729,6 +828,8 @@ function validar(d) {
         e("videosDestaque", "Há vídeos repetidos nos destaques.");
     }
   }
+
+  validarBanners(d.banners, e);
 
   var c = d.campanha || {};
   var meta = numOuNull(c.meta);
@@ -967,6 +1068,15 @@ function limparParaGravar(d) {
         })
         .filter(Boolean);
   });
+  if (Array.isArray(o.banners))
+    o.banners.forEach(function (b) {
+      if (b.tipo === "principal" || b.activo === undefined) b.activo = true;
+      ["titulo", "texto", "imagem", "botaoTexto", "botaoLink"].forEach(
+        function (k) {
+          if (typeof b[k] === "string") b[k] = b[k].trim();
+        },
+      );
+    });
   var c = o.campanha || {};
   ["loteActivo", "meta", "outrosValores"].forEach(function (k) {
     var n = numOuNull(c[k]);

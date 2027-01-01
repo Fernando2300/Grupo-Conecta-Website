@@ -100,7 +100,7 @@
       <ul class="mobile-nav-links">
         <li><a href="index.html">Início</a></li>
         <li><a href="sobre.html">Quem Somos</a></li>
-        <li><a href="#courses-section">Cursos e Workshops</a></li>
+        <li><a href="#courses-section">Workshops</a></li>
         <li><a href="#impact-section">Impacto Social</a></li>
         <li><a href="contacto.html">Contacto</a></li>
       </ul>
@@ -111,21 +111,26 @@
 
     <main>
       <!-- ===== Hero Section ===== -->
-      <section class="hero" id="inicio">
-        <!-- Background image -->
-        <div class="hero-overlay"></div>
-        <!-- Text and buttons -->
-        <div class="hero-content">
-          <h1 class="hero-title">Transforme seu potencial em realidade</h1>
-          <p class="hero-subtitle">
-            Conectando jovens ao conhecimento, às experiências e aos propósitos
-            que transformam vidas e comunidades.
-          </p>
-          <!-- Buttons -->
-          <div class="hero-buttons">
-            <a href="#courses-section" class="btn btn-primary"
-              >Explorar Programas</a
-            >
+      <!-- O primeiro slide está aqui; os outros são acrescentados por js/banners.js -->
+      <section class="hero" id="inicio" aria-label="Destaques">
+        <div class="hero-pista" id="hero-pista">
+          <div class="hero-slide hero-principal" id="hero-principal">
+            <!-- Background image -->
+            <div class="hero-overlay"></div>
+            <!-- Text and buttons -->
+            <div class="hero-content">
+              <h1 class="hero-title">Transforme seu potencial em realidade</h1>
+              <p class="hero-subtitle">
+                Conectando jovens ao conhecimento, às experiências e aos
+                propósitos que transformam vidas e comunidades.
+              </p>
+              <!-- Buttons -->
+              <div class="hero-buttons">
+                <a href="#courses-section" class="btn btn-primary"
+                  >Explorar Programas</a
+                >
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -140,19 +145,54 @@
 
       <!-- Courses and Workshops Section -->
       <section class="courses-section" id="courses-section">
-        <h2 class="section-title-courses">Cursos e Workshops</h2>
+        <h2 class="section-title-courses">Workshops</h2>
         <p class="section-subtitle-courses">
           Conheça nossos programas educacionais
         </p>
 
-        <div id="courses-container" class="courses-container">
-          <!-- The cards will be rendered here via JavaScript -->
-        </div>
+        <div class="workshops-grelha">
+          <div id="courses-container" class="courses-container">
+            <!-- The active workshop card will be rendered here via JavaScript -->
+          </div>
 
-        <div class="see-all-wrapper">
-          <a href="#courses-section" class="see-all-button"
-            >Ver todos os programas</a
-          >
+          <div class="como-funciona">
+            <h3 class="como-titulo">Como funcionam os workshops</h3>
+            <p class="como-subtitulo">
+              Conheça os passos para participar nos Workshops Conecta, da
+              inscrição ao certificado.
+            </p>
+            <ol class="passos" id="passos">
+              <li class="passo">
+                <span class="passo-numero" aria-hidden="true">1</span>
+                <div>
+                  <h4 class="passo-titulo">Faça a sua inscrição</h4>
+                  <p>
+                    Preencha o formulário com os seus dados e confirme a sua
+                    participação no workshop.
+                  </p>
+                </div>
+              </li>
+              <li class="passo">
+                <span class="passo-numero" aria-hidden="true">2</span>
+                <div>
+                  <h4 class="passo-titulo">Receba o link de acesso</h4>
+                  <p>
+                    Enviamos o link de acesso por WhatsApp ou e-mail antes do
+                    início da sessão.
+                  </p>
+                </div>
+              </li>
+              <li class="passo">
+                <span class="passo-numero" aria-hidden="true">3</span>
+                <div>
+                  <h4 class="passo-titulo">Participe e tenha direito</h4>
+                  <p>
+                    Ao participar na sessão, tem direito a certificado digital.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -160,7 +200,7 @@
       <section
         class="videos-section"
         id="videos-section"
-        data-videos-limite="3"
+        data-videos-limite="6"
       ></section>
 
       <!-- Sacolas Eco Conecta (dados em data/site.json) -->
@@ -185,6 +225,41 @@
         <a href="#courses-section" class="impact-button"
           >Faça parte desta jornada</a
         >
+      </section>
+
+      <!-- Newsletter: fica escondida até existir o endereço em js/newsletter.js -->
+      <section class="newsletter-section" id="newsletter-section" hidden>
+        <h2 class="newsletter-titulo">Receba as novidades do Grupo Conecta</h2>
+        <p class="newsletter-texto">
+          Receba avisos sobre novas inscrições, gravações dos workshops e
+          iniciativas do Grupo Conecta. Pode cancelar quando quiser.
+        </p>
+        <form class="newsletter-form" id="newsletter-form" novalidate>
+          <div class="newsletter-campo">
+            <label for="newsletter-nome">Nome</label>
+            <input
+              type="text"
+              id="newsletter-nome"
+              autocomplete="name"
+              maxlength="120"
+              required
+            />
+          </div>
+          <div class="newsletter-campo">
+            <label for="newsletter-email">E-mail</label>
+            <input
+              type="email"
+              id="newsletter-email"
+              autocomplete="email"
+              maxlength="200"
+              required
+            />
+          </div>
+          <button type="submit" class="newsletter-botao">
+            Subscrever newsletter
+          </button>
+        </form>
+        <p class="newsletter-estado" id="newsletter-estado" role="status"></p>
       </section>
 
       <!-- CTA Section -->
@@ -255,6 +330,8 @@
     <script src="js/videos.js"></script>
     <script src="js/pagamento.js"></script>
     <script src="js/contribuir.js"></script>
+    <script src="js/banners.js"></script>
+    <script src="js/newsletter.js"></script>
     <script src="js/index.js"></script>
   </body>
 </html>

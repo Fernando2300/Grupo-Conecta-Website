@@ -11,15 +11,15 @@ adiciona "open" (mobileNav.classList.add("open")). -> Troque “open” por “a
     {
       icon: "assets/icons/education.svg",
       alt: "Education icons",
-      title: "Educação",
-      text: "Programas que abrem portas: cursos que ensinam, workshops que conectam, experiências que transformam.",
+      title: "Aprendizagem Prática",
+      text: "Workshops com oradores convidados que partilham experiências, conhecimentos e respondem às suas perguntas.",
       bg: "#ffffff",
     },
     {
-      icon: "assets/icons/consulting.svg",
-      alt: "Consulting icons",
-      title: "Consultoria",
-      text: "Fornecemos serviços de consultoria económica e financeira para impulsionar o desenvolvimento local.",
+      icon: "assets/icons/conexoes.svg",
+      alt: "Connections icon",
+      title: "Conexões",
+      text: "Um espaço para trocar ideias com profissionais e jovens de diferentes áreas, instituições e províncias.",
       bg: "#E6ECF0",
     },
     {
@@ -50,40 +50,8 @@ adiciona "open" (mobileNav.classList.add("open")). -> Troque “open” por “a
     valueContainer.appendChild(card);
   });
 
-  //Courses and Workshops Section
-  const courses = [
-    {
-      title: "EViews para Análise Económica",
-      description:
-        "Domine o EViews e transforme dados económicos em insights poderosos para decisões e investigação.",
-      image: "assets/images/course-eviews.jpg",
-      //Change ButtonText and status:aberto or fechado to update Course Status
-      buttonText: "Indisponível",
-      //'Inscreva-se <img src="assets/icons/arrow.svg" alt="Right arrow icon" class="arrow-icon" />',
-      status: "fechado",
-      type: "curso",
-    },
-    {
-      title: "LaTeX para Documentos Académicos",
-      description:
-        "Aprenda a criar monografias, teses, relatórios e artigos científicos com precisão e elegância usando LaTeX.",
-      image: "assets/images/course-latex.jpg",
-      buttonText: "Indisponível",
-      //'Inscreva-se <img src="assets/icons/arrow.svg" alt="Right arrow icon" class="arrow-icon" />',
-      status: "fechado",
-      type: "curso",
-    },
-    {
-      title: "Python para Economia e Finanças",
-      description:
-        "Introdução prática ao uso de Python para análise económica, séries temporais e visualização de dados.",
-      image: "assets/images/course-python.jpg",
-      buttonText: "Indisponível",
-      // 'Inscreva-se <img src="assets/icons/arrow.svg" alt="Right arrow icon" class="arrow-icon" />',
-      status: "fechado",
-      type: "curso",
-    },
-  ];
+  //Workshops Section (só o workshop activo)
+  const courses = [];
 
   // ✅ Workshop activo: vem de data/site.json (editável pelo painel)
   try {
@@ -91,7 +59,7 @@ adiciona "open" (mobileNav.classList.add("open")). -> Troque “open” por “a
     const w = SiteData.workshopPorId(dados, dados.workshopActivo);
     if (w) {
       const aberto = w.inscricoes === "abertas";
-      courses.unshift({
+      courses.push({
         title: w.tema,
         description:
           w.resumo || `Com ${w.orador}. ${SiteData.formatarData(w.data)}`,
@@ -110,6 +78,7 @@ adiciona "open" (mobileNav.classList.add("open")). -> Troque “open” por “a
   }
 
   const courseContainer = document.getElementById("courses-container");
+  courseContainer.hidden = !courses.length;
 
   courses.forEach((course) => {
     const card = document.createElement("div");
@@ -162,15 +131,6 @@ adiciona "open" (mobileNav.classList.add("open")). -> Troque “open” por “a
       altIcon: "Education icon",
     },
     {
-      title: "Ajuda às Comunidades",
-      description:
-        "Levamos apoio directo a quem mais precisa, através de iniciativas sociais, programas comunitários e doações que conectam pessoas e causas.",
-      image: "assets/images/impact-community.jpg",
-      icon: "assets/icons/icon-community.svg",
-      altImage: "People holding hands in a circle",
-      altIcon: "Community icon",
-    },
-    {
       title: "Sustentabilidade Ambiental",
       description:
         "Cultivamos a consciência ecológica através de práticas simples e eficazes, como a preservação e ampliação de espaços verdes e a substituição de plásticos por alternativas sustentáveis.",
@@ -178,6 +138,15 @@ adiciona "open" (mobileNav.classList.add("open")). -> Troque “open” por “a
       icon: "assets/icons/icon-environment.svg",
       altImage: "Hands holding a small plant",
       altIcon: "Environment icon",
+    },
+    {
+      title: "Ajuda às Comunidades",
+      description:
+        "Levamos apoio directo a quem mais precisa, através de iniciativas sociais, programas comunitários e doações que conectam pessoas e causas.",
+      image: "assets/images/impact-community.jpg",
+      icon: "assets/icons/icon-community.svg",
+      altImage: "People holding hands in a circle",
+      altIcon: "Community icon",
     },
   ];
 
@@ -214,6 +183,23 @@ adiciona "open" (mobileNav.classList.add("open")). -> Troque “open” por “a
   }
 
   renderImpactCards();
+
+  // Os passos de "Como funciona" surgem um a um, uma só vez
+  const passos = document.getElementById("passos");
+  if (
+    "IntersectionObserver" in window &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    passos.classList.add("por-mostrar");
+    new IntersectionObserver(
+      (entradas, obs) => {
+        if (!entradas.some((e) => e.isIntersecting)) return;
+        passos.classList.remove("por-mostrar");
+        obs.disconnect();
+      },
+      { threshold: 0.2 },
+    ).observe(passos);
+  }
 }); // 🔚 Fecha o DOMContentLoaded aqui
 
 // FORA do DOMContentLoaded
