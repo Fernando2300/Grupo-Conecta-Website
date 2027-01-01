@@ -73,8 +73,8 @@
           SiteData.formatarData(w.data),
           // espaços fixos, para o horário não se partir em duas linhas
           SiteData.formatarHorario(w.horaInicio, w.horaFim).replace(
-            / /g,
-            "\u00a0",
+            " - ",
+            "\u00a0-\u2060\u00a0",
           ),
         ]
           .filter(Boolean)
@@ -125,8 +125,8 @@
     const total = pista.children.length;
     const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)");
     let actual = 0;
-    let aRodar = !reduzido.matches;
-    let suspenso = false; // rato ou foco em cima de um slide
+    let suspenso = false; // rato, dedo ou foco em cima de um slide
+    let relogio = null;
 
     function irPara(i) {
       pista.scrollTo({
@@ -136,7 +136,6 @@
     }
 
     const controlos = criar("div", "hero-controlos");
-    const pausa = botaoControlo("hero-pausa", "", "", () => rodar(!aRodar));
     const pontos = Array.from({ length: total }, (_, i) => {
       const p = criar("button", "hero-ponto");
       p.type = "button";
@@ -144,23 +143,12 @@
       p.addEventListener("click", () => manual(i));
       return p;
     });
-    controlos.append(pausa, ...pontos);
+    controlos.append(...pontos);
 
-    function rodar(sim) {
-      aRodar = sim;
-      pausa.setAttribute(
-        "aria-label",
-        sim ? "Parar a rotação dos destaques" : "Retomar a rotação",
-      );
-      pausa.firstChild.className = sim
-        ? "fa-solid fa-pause"
-        : "fa-solid fa-play";
-    }
-
-    // Quem escolhe um slide quer lê-lo: a rotação pára
+    // Quem escolhe um slide tem o intervalo completo para o ler
     function manual(i) {
-      rodar(false);
       irPara(i);
+      recomecar();
     }
 
     function marcar() {
@@ -188,17 +176,35 @@
     );
 
     pista.addEventListener("scroll", marcar, { passive: true });
-    pista.addEventListener("touchstart", () => rodar(false), { passive: true });
-    pista.addEventListener("mouseenter", () => (suspenso = true));
-    pista.addEventListener("mouseleave", () => (suspenso = false));
+    pista.addEventListener("touchstart", () => (suspenso = true), {
+      passive: true,
+    });
+    ["touchend", "touchcancel"].forEach((ev) =>
+      pista.addEventListener(ev, () => {
+        suspenso = false;
+        recomecar();
+      }),
+    );
+    pista.addEventListener("pointerenter", (ev) => {
+      if (ev.pointerType === "mouse") suspenso = true;
+    });
+    pista.addEventListener("pointerleave", (ev) => {
+      if (ev.pointerType === "mouse") suspenso = false;
+    });
     pista.addEventListener("focusin", () => (suspenso = true));
     pista.addEventListener("focusout", () => (suspenso = false));
 
-    rodar(aRodar);
+    // Roda sozinho, excepto para quem pediu menos movimento no sistema
+    function recomecar() {
+      clearInterval(relogio);
+      if (reduzido.matches) return;
+      relogio = setInterval(() => {
+        if (!suspenso && !document.hidden) irPara(actual + 1);
+      }, INTERVALO);
+    }
+
     marcar();
-    setInterval(() => {
-      if (aRodar && !suspenso && !document.hidden) irPara(actual + 1);
-    }, INTERVALO);
+    recomecar();
   }
 
   async function iniciar() {

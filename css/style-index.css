@@ -115,7 +115,11 @@
     align-items: center;
     justify-content: center;
     padding: 1.25rem 1rem 3.25rem;
-    background: linear-gradient(135deg, var(--blue-dark), var(--blue-heading));
+    /* Overlay azul por cima da fotografia */
+    background:
+        linear-gradient(rgba(0, 93, 143, 0.8), rgba(0, 93, 143, 0.8)),
+        url('../assets/images/hero-workshops.webp') center / cover no-repeat
+        var(--blue-dark);
 }
 
 .hero-banner-caixa {
@@ -202,12 +206,6 @@
     background: none;
     color: var(--white);
     cursor: pointer;
-}
-
-.hero-pausa {
-    width: 2rem;
-    height: 2rem;
-    font-size: 0.75rem;
 }
 
 .hero-ponto {
