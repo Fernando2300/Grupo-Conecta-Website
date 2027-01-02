@@ -10,7 +10,7 @@ const J = (x, s = 200) => new Response(JSON.stringify(x), { status: s });
 const ambiente = { SUPABASE_URL: "http://sb", SUPABASE_SECRET_KEYS: '{"default":"sb_secret_teste"}' };
 const site = { workshopActivo: "ws9", pagamento: { valorMinimo: 500 }, workshops: [
   { id: "ws8", numero: 8, tema: "Antigo", inscricoes: "encerradas", valorMinimo: 0 },
-  { id: "ws9", numero: 9, tema: "Tema <TESTE> & mais", orador: "Orador Teste", data: "2027-01-10", horaInicio: "16:00", horaFim: "17:50", inscricoes: "abertas", valorMinimo: 0 }] };
+  { id: "ws9", numero: 9, tema: "Tema <TESTE> & mais", orador: "Orador Teste", data: "2099-01-10", horaInicio: "16:00", horaFim: "17:50", inscricoes: "abertas", valorMinimo: 0 }] };
 let siteEmBaixo = false, resend = () => J({ id: "re_" + Math.random() }), meta = () => J({ messages: [{ id: "wamid." + Math.random() }] });
 const ficheiros = new Map(), pedidos = [], adiados = [];
 const FN = { consumir_limite: 1 };
@@ -88,7 +88,7 @@ const corre = (k) => pedir("/tarefas", {}, k ? { "x-chave-tarefas": k } : {});
 ok("tarefas recusam visitante", (await corre()).s === 401 && (await corre("errada")).s === 401 && pedidos.length === 0);
 r = await corre("chave-de-teste"); ok("dados completos: a tarefa envia o que esperava", r.c.emails === 1 && (await estadoDe(b.pedido_id)) === "enviado", r);
 let m = externos("api.resend.com")[0];
-ok("e-mail certo e sem HTML injectado", m.corpo.to[0] === "a@example.com" && m.corpo.html.includes("Tema &#60;TESTE&#62; &#38; mais") && m.corpo.text.includes("10 de Janeiro de 2027") && m.corpo.text.includes("16h00 - 17h50") && !/undefined|null/.test(m.corpo.html + m.corpo.text + m.corpo.subject));
+ok("e-mail certo e sem HTML injectado", m.corpo.to[0] === "a@example.com" && m.corpo.html.includes("Tema &#60;TESTE&#62; &#38; mais") && m.corpo.text.includes("10 de Janeiro de 2099") && m.corpo.text.includes("16h00 - 17h50") && !/undefined|null/.test(m.corpo.html + m.corpo.text + m.corpo.subject));
 ok("chave que impede repetição no Resend", m.h.get("idempotency-key")?.startsWith("envio-"));
 await corre("chave-de-teste"); ok("correr outra vez não reenvia", externos("api.resend.com").length === 1);
 resend = () => J({ name: "internal" }, 500); b = base({ canal: "email", email: "b@example.com" }); r = await pedir("", b);
@@ -121,6 +121,19 @@ ok("apaga só ficheiros abandonados", ficheiros.size === 1 && antes === 2 && fic
 const rs = []; for (let i = 0; i < 11; i++) rs.push((await pedir("/newsletter", { nome: "TESTE", email: `l${i}@example.com` }, { "x-forwarded-for": "9.9.9.9" })).s);
 ok("limite por ligação: 10 passam, o 11.º não", rs.join() === [...Array(10).fill(200), 429].join(), rs);
 ok("o IP não fica guardado", +(await um("select count(*) from public.limites where chave like '%9.9.9%'")) === 0);
+// vários workshops abertos ao mesmo tempo
+const dia = (k) => new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
+site.workshops.push({ ...site.workshops[1], id: "ws10", numero: 10, tema: "Outro tema", data: dia(7), valorMinimo: 500 }, { ...site.workshops[1], id: "ws7", numero: 7, data: dia(-5) });
+site.workshops[1].data = dia(2);
+b = base(); const s9 = (await pedir("", b)).s;
+r = await pedir("", { ...b, pedido_id: crypto.randomUUID(), workshop: "ws10" });
+ok("dois abertos: cada um com as suas regras (ws10 é pago)", s9 === 200 && r.c.estado === "valor_minimo", r.c);
+site.workshops[2].valorMinimo = 0; await q("update public.workshops set valor_minimo=0 where id='ws10'");
+r = await pedir("", { ...b, pedido_id: crypto.randomUUID(), workshop: "ws10" });
+ok("a mesma pessoa inscreve-se nos dois", r.s === 200 && +(await um("select count(distinct workshop_id) from public.inscricoes where telefone=$1", [b.telefone.replace(/ /g, "")])) === 2);
+const y = (await pedir("/ficheiro", { workshop: "ws10", tipo: "image/png", tamanho: 1 })).c; ficheiros.set("ws9/" + y.comprovativo_id, PDF);
+ok("comprovativo de um workshop não serve noutro", (await pedir("", base({ valor: 500, comprovativo_id: y.comprovativo_id }))).c.estado === "ficheiro_invalido"); ficheiros.delete("ws9/" + y.comprovativo_id);
+ok("workshop que já passou está fechado, mesmo esquecido aberto", (await pedir("", base({ workshop: "ws7" }))).c.estado === "encerradas");
 const real = Date.now; Date.now = () => real() + 120000; siteEmBaixo = true;
 ok("site.json em baixo: usa a última cópia", (await pedir("", base())).s === 200);
 siteEmBaixo = false; site.workshops[1].inscricoes = "encerradas"; Date.now = () => real() + 240000;

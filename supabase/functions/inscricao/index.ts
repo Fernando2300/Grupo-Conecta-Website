@@ -115,27 +115,30 @@ async function limitar(req: Request, tipo: string) {
 }
 
 /* ---------- Workshop: dados públicos do site ---------- */
-let ultimaLeitura = 0;
+// Pode haver vários workshops abertos ao mesmo tempo: lê-se sempre o que foi pedido
+const ultimaLeitura = new Map<string, number>();
 
-async function actualizarWorkshops() {
-  if (Date.now() - ultimaLeitura < 60_000) return;
+async function actualizarWorkshop(id: string) {
+  if (Date.now() - (ultimaLeitura.get(id) ?? 0) < 60_000) return;
   try {
     const r = await fetch(env("SITE_DADOS", SITE + "/data/site.json") + "?v=" + Date.now(),
       { signal: AbortSignal.timeout(6_000) });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
-    const w = (d.workshops || []).find((x: any) => x.id === d.workshopActivo);
-    if (!w) throw new Error("sem workshop activo");
+    const w = (d.workshops || []).find((x: any) => x.id === id);
+    if (!w) return; // não está no site: vale o que estiver na base
+    // Data de hoje em Angola (GMT+1). Um workshop que já passou nunca fica aberto por esquecimento
+    const hoje = new Date(Date.now() + 3_600_000).toISOString().slice(0, 10);
     await rpc("sincronizar_workshop", {
       p: {
         id: w.id, numero: w.numero, tema: w.tema, orador: w.orador, data: w.data || "",
         hora_inicio: w.horaInicio || "", hora_fim: w.horaFim || "",
-        inscricoes_abertas: w.inscricoes === "abertas",
+        inscricoes_abertas: w.inscricoes === "abertas" && (!w.data || w.data >= hoje),
         // Mesma regra de SiteData.valorMinimo no site
         valor_minimo: Number(w.valorMinimo ?? d.pagamento?.valorMinimo ?? 0) || 0,
       },
     });
-    ultimaLeitura = Date.now();
+    ultimaLeitura.set(id, Date.now());
   } catch (e) {
     // O site não respondeu: usa-se a última cópia que está na base
     console.error("site.json:", (e as Error).message);
@@ -220,7 +223,7 @@ async function pedirFicheiro(req: Request, c: any) {
   if (!(Number.isInteger(c.tamanho) && c.tamanho > 0 && c.tamanho <= MAX_FICHEIRO)) maus.push("tamanho");
   if (maus.length) throw new Erro(400, { estado: "campos_invalidos", campos: maus });
   await limitar(req, "ficheiro");
-  await actualizarWorkshops();
+  await actualizarWorkshop(workshop);
   const p = await rpc("preparar_comprovativo", { p_workshop: workshop });
   if (p.estado !== "ok") throw new Erro(409, p);
   const r = await armazem(`object/upload/sign/${BUCKET}/${p.caminho}`, {
@@ -238,7 +241,7 @@ async function pedirFicheiro(req: Request, c: any) {
 async function inscrever(req: Request, c: any) {
   const d = validarInscricao(c);
   await limitar(req, "inscricao");
-  await actualizarWorkshops();
+  await actualizarWorkshop(d.workshop_id);
   const ficheiro = d.comprovativo_id ? await verificarFicheiro(d.workshop_id, d.comprovativo_id) : {};
   const r = await rpc("registar_inscricao", { p: { ...d, ...ficheiro } });
   if (r.estado !== "ok") throw new Erro(409, r);
