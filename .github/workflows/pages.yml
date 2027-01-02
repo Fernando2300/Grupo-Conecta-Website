@@ -53,7 +53,7 @@ jobs:
           else
             echo "Sem data/certificados-painel.json na content (ainda não foi criado pelo painel)."
           fi
-          rm -rf _content worker .github README.md README-Git-Fluxo.md
+          rm -rf _content worker supabase .github README.md README-Git-Fluxo.md
 
       - uses: actions/configure-pages@v5
 
