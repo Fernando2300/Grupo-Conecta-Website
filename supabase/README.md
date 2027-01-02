@@ -7,6 +7,7 @@ Esta pasta **não faz parte do site publicado** (o workflow do Pages deixa-a de 
 | `migrations/0001_inscricao.sql` | Tabelas, permissões e armazenamento privado |
 | `migrations/0002_funcoes.sql` | Funções da base de dados usadas pela Edge Function |
 | `migrations/0003_tarefas.sql` | Agendamento de 5 em 5 minutos (correr depois de publicar a função) |
+| `migrations/0004_telefone_partilhado.sql` | Permite várias pessoas com o mesmo telefone |
 | `functions/inscricao/index.ts` | Edge Function única: inscrição, comprovativo, newsletter e tarefas |
 | `testes/` | Testes das permissões e da função, numa base PostgreSQL local |
 
@@ -22,7 +23,7 @@ Esta pasta **não faz parte do site publicado** (o workflow do Pages deixa-a de 
 | HTTP | `estado` |
 |---|---|
 | 400 | `campos_invalidos` (com `campos`), `ficheiro_invalido` |
-| 409 | `ja_inscrito`, `encerradas`, `valor_minimo` (com `valor`), `falta_comprovativo`, `falta_valor` |
+| 409 | `ja_inscrito` (mesmo número e mesmo nome), `limite_telefone` (já há 5 pessoas com este número), `encerradas`, `valor_minimo` (com `valor`), `falta_comprovativo`, `falta_valor` |
 | 429 | `demasiados_pedidos` |
 | 503 | `indisponivel` |
 

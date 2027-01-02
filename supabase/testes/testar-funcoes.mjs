@@ -59,6 +59,13 @@ ok("CORS só para o site", r.h.get("access-control-allow-origin") === "https://w
 let b = base(); await pedir("", b); r = await pedir("", b);
 ok("repetir o mesmo pedido dá sucesso e não duplica", r.s === 200 && +(await um("select count(*) from public.inscricoes where pedido_id=$1", [b.pedido_id])) === 1);
 r = await pedir("", { ...b, pedido_id: crypto.randomUUID() }); ok("número repetido", r.s === 409 && r.c.estado === "ja_inscrito", r);
+r = await pedir("", { ...b, pedido_id: crypto.randomUUID(), nome: "teste um" }); ok("mesmo nome sem maiúsculas é repetido", r.c.estado === "ja_inscrito", r);
+const fam = { ...base(), nome: "João da Silva" }; await pedir("", fam);
+r = await pedir("", { ...fam, pedido_id: crypto.randomUUID(), nome: "JOAO  da-silva" }); ok("acentos, espaços e hífen não contam", r.c.estado === "ja_inscrito", r);
+r = await pedir("", { ...fam, pedido_id: crypto.randomUUID(), nome: "Maria da Silva" }); ok("telefone partilhado: outra pessoa inscreve-se", r.s === 200, r);
+const muitos = await Promise.all([..."ABCDEF"].map((z) => pedir("", { ...fam, pedido_id: crypto.randomUUID(), nome: "Pessoa " + z })));
+ok("até 5 pessoas por número, mesmo com pedidos ao mesmo tempo", muitos.filter((z) => z.s === 200).length === 3 && muitos.filter((z) => z.c.estado === "limite_telefone").length === 3, muitos.map((z) => z.c.estado));
+ok("nomes noutros alfabetos não se confundem", (await um("select count(distinct regexp_replace(lower(normalize(x, NFD)), '[\\u0300-\\u036F[:space:][:punct:]]', '', 'g')) from unnest(array['Иван','Анна']) x")) == 2);
 for (const [campo, x] of Object.entries({ nome: { nome: "<b>x</b>" }, genero: { genero: "x" }, telefone: { telefone: "+2440900000" }, provincia: { provincia: "Lisboa" }, canal: { canal: "sms" }, email: { canal: "email" }, valor: { valor: 2.5 }, consentimento: { consentimento: false }, workshop: { workshop: "ws9'--" } })) {
   r = await pedir("", base(x)); ok("recusa " + campo + " inválido", r.s === 400 && r.c.campos.join() === campo, r.c);
 }
