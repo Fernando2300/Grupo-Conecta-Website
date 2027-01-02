@@ -158,7 +158,30 @@
     color: var(--white);
 }
 
+/* ----- Página inicial no telemóvel: 3.º cartão em diante, a deslizar ----- */
+@media (max-width: 767px) {
+    .videos-carrossel {
+        display: flex;
+        gap: 1rem;
+        margin: 0 -1rem;
+        padding: 0 1rem 0.75rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-left: 1rem;
+    }
+
+    .videos-carrossel .video-card {
+        flex: 0 0 82%;
+        scroll-snap-align: start;
+    }
+}
+
 @media (min-width: 768px) {
+    /* No computador os cartões do carrossel entram na grelha normal */
+    .videos-carrossel {
+        display: contents;
+    }
+
     .videos-section {
         padding: 3rem 2rem;
     }
