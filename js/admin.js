@@ -641,7 +641,7 @@
   var CHAVE_RASCUNHO = "conecta-admin-rascunho-v1";
   var original = null; // versão carregada (publicada)
   var dados = null; // versão em edição
-  var tabActual = "workshops";
+  var tabActual = "resumo";
   var wsAberto = null; // índice do workshop aberto no acordeão
   var alterado = false;
   var tempoRascunho = null;
@@ -1018,36 +1018,9 @@
   /* ==========================================================
      4. PRÉ-VISUALIZAÇÃO E ESTADO
      ========================================================== */
+  // Os números vivem na página Resumo: só se redesenham quando ela está aberta.
   function pintarNumeros() {
-    var r = SiteData.resumo(dados);
-    var act = (dados.workshops || []).filter(function (w) {
-      return w.id === dados.workshopActivo;
-    })[0];
-    var itens = [
-      [
-        SiteData.formatarKz(r.arrecadado),
-        "Arrecadado (lote " + (dados.campanha || {}).loteActivo + ")",
-      ],
-      [fmtPct(r.percentagem), "da meta de " + SiteData.formatarKz(r.meta)],
-      [SiteData.formatarKz(r.faltam), "Faltam para a meta"],
-      [SiteData.formatarNumero(r.participacoes), "Participações"],
-      [String(r.workshopsRealizados), "Workshops realizados"],
-      [r.mulheres + "%", "Mulheres"],
-      [r.homens + "%", "Homens"],
-      [act ? "Workshop " + act.numero : "—", "Activo na inscrição"],
-    ];
-    var caixa = $("ad-numeros");
-    caixa.textContent = "";
-    itens.forEach(function (i) {
-      caixa.appendChild(
-        el(
-          "div",
-          { class: "ad-num" },
-          el("b", { text: i[0] }),
-          el("span", { text: i[1] }),
-        ),
-      );
-    });
+    if (tabActual === "resumo" && $("ad-resumo")) mostrarTab("resumo");
   }
 
   function dizer(msg, tipo) {
@@ -1060,6 +1033,7 @@
     $("ad-estado").textContent = alterado
       ? "Alterações por guardar"
       : "Sem alterações";
+    $("ad-estado").classList.toggle("ad-pendente", alterado);
   }
 
   function alterou() {
@@ -1148,31 +1122,75 @@
   /* ==========================================================
      6. SEPARADORES
      ========================================================== */
+  // [id, nome, ícone, desenho, grupo]
   var TABS = [
-    ["workshops", "Workshops", "fa-solid fa-chalkboard-user", renderWorkshops],
-    ["campanha", "Campanha", "fa-solid fa-bag-shopping", renderCampanha],
-    ["banners", "Banners", "fa-solid fa-images", renderBanners],
-    ["videos", "Vídeos em destaque", "fa-brands fa-youtube", renderVideos],
+    ["resumo", "Resumo", "fa-solid fa-table-columns", renderResumo, ""],
+    [
+      "workshops",
+      "Workshops",
+      "fa-solid fa-chalkboard-user",
+      renderWorkshops,
+      "Site",
+    ],
+    ["banners", "Banners", "fa-regular fa-images", renderBanners, "Site"],
+    ["videos", "Vídeos em destaque", "fa-solid fa-play", renderVideos, "Site"],
+    [
+      "campanha",
+      "Campanha",
+      "fa-solid fa-bag-shopping",
+      renderCampanha,
+      "Site",
+    ],
     [
       "estatisticas",
       "Estatísticas",
-      "fa-solid fa-chart-pie",
+      "fa-solid fa-chart-simple",
       renderEstatisticas,
+      "Site",
     ],
-    ["pagamento", "Pagamento", "fa-solid fa-credit-card", renderPagamento],
-    ["contactos", "Contactos", "fa-solid fa-address-book", renderContactos],
     [
       "certificados",
       "Certificados",
-      "fa-solid fa-certificate",
+      "fa-solid fa-award",
       renderCertificados,
+      "Participantes",
+    ],
+    [
+      "pagamento",
+      "Pagamento",
+      "fa-regular fa-credit-card",
+      renderPagamento,
+      "Definições",
+    ],
+    [
+      "contactos",
+      "Contactos",
+      "fa-regular fa-address-book",
+      renderContactos,
+      "Definições",
     ],
   ];
+
+  function abrirMenu(sim) {
+    document.body.classList.toggle("ad-menu-aberto", sim);
+    $("ad-btn-menu").setAttribute("aria-expanded", String(sim));
+  }
 
   function montarTabs() {
     var nav = $("ad-tabs");
     nav.textContent = "";
+    var grupo = "";
     TABS.forEach(function (t) {
+      if (t[4] !== grupo) {
+        grupo = t[4];
+        nav.appendChild(
+          el("span", {
+            class: "ad-tabs-grupo",
+            role: "presentation",
+            text: grupo,
+          }),
+        );
+      }
       var b = el(
         "button",
         {
@@ -1183,14 +1201,17 @@
           "aria-selected": String(t[0] === tabActual),
           "aria-controls": "ad-paineis",
           onclick: function () {
+            wsAberto = null;
+            abrirMenu(false);
             mostrarTab(t[0]);
+            window.scrollTo(0, 0);
           },
           onkeydown: function (ev) {
             var i = TABS.findIndex(function (x) {
               return x[0] === tabActual;
             });
-            if (ev.key === "ArrowRight") i = (i + 1) % TABS.length;
-            else if (ev.key === "ArrowLeft")
+            if (ev.key === "ArrowDown") i = (i + 1) % TABS.length;
+            else if (ev.key === "ArrowUp")
               i = (i - 1 + TABS.length) % TABS.length;
             else return;
             ev.preventDefault();
@@ -1207,9 +1228,14 @@
 
   function mostrarTab(id) {
     tabActual = id;
-    Array.prototype.forEach.call($("ad-tabs").children, function (b) {
-      b.setAttribute("aria-selected", String(b.id === "ad-tab-" + id));
-    });
+    // Depois de restaurar uma versão, o workshop aberto pode já não existir
+    if (wsAberto !== null && !dados.workshops[wsAberto]) wsAberto = null;
+    Array.prototype.forEach.call(
+      $("ad-tabs").querySelectorAll(".ad-tab"),
+      function (b) {
+        b.setAttribute("aria-selected", String(b.id === "ad-tab-" + id));
+      },
+    );
     // Certificados grava logo: sem barra inferior nem "Alterações por guardar"
     var cert = id === "certificados";
     $("ad-barra").hidden = cert || $("ad-app").hidden;
@@ -1219,9 +1245,158 @@
     caixa.textContent = "";
     caixa.setAttribute("role", "tabpanel");
     caixa.setAttribute("aria-labelledby", "ad-tab-" + id);
-    TABS.filter(function (t) {
+    var aba = TABS.filter(function (t) {
       return t[0] === id;
-    })[0][3](caixa);
+    })[0];
+    $("ad-titulo").textContent =
+      id === "workshops" && wsAberto !== null
+        ? "Workshop " + dados.workshops[wsAberto].numero
+        : aba[1];
+    aba[3](caixa);
+  }
+
+  /* ----------------------------------------------------------
+     6.0 Resumo
+     ---------------------------------------------------------- */
+  function kpi(rotulo, valor, nota, extra, escuro) {
+    return el(
+      "div",
+      { class: "ad-kpi" + (escuro ? " ad-kpi-esc" : "") },
+      el("span", { class: "ad-kpi-rot", text: rotulo }),
+      el("b", { text: valor }),
+      extra,
+      el("span", { class: "ad-kpi-nota", text: nota }),
+    );
+  }
+
+  // "Desde Agosto de 2025", a partir da data do primeiro workshop
+  function primeiroMes() {
+    var datas = dados.workshops
+      .map(function (w) {
+        return w.data;
+      })
+      .filter(dataValida)
+      .sort();
+    if (!datas.length) return "";
+    var p = SiteData.formatarData(datas[0]).split(" de ")[1].split(", ");
+    return "Desde " + p[0] + " de " + p[1];
+  }
+
+  function abrirWorkshop(i) {
+    wsAberto = i;
+    mostrarTab("workshops");
+    window.scrollTo(0, 0);
+  }
+
+  function indicesRecentes() {
+    var ws = dados.workshops;
+    return ws
+      .map(function (w, i) {
+        return i;
+      })
+      .sort(function (i, j) {
+        return (ws[j].numero || 0) - (ws[i].numero || 0);
+      });
+  }
+
+  function renderResumo(caixa) {
+    var r = SiteData.resumo(dados);
+    var iAct = dados.workshops.findIndex(function (w) {
+      return w.id === dados.workshopActivo;
+    });
+    var act = dados.workshops[iAct];
+    caixa.appendChild(
+      el(
+        "div",
+        { class: "ad-kpis", id: "ad-resumo" },
+        kpi(
+          "Arrecadado, lote " + (dados.campanha || {}).loteActivo,
+          SiteData.formatarKz(r.arrecadado),
+          fmtPct(r.percentagem) +
+            " da meta. Faltam " +
+            SiteData.formatarKz(r.faltam),
+          el(
+            "div",
+            { class: "ad-medidor" },
+            el("span", {
+              style: "width:" + Math.min(100, r.percentagem) + "%",
+            }),
+          ),
+          true,
+        ),
+        kpi(
+          "Participações",
+          SiteData.formatarNumero(r.participacoes),
+          r.mulheres + "% mulheres, " + r.homens + "% homens",
+        ),
+        kpi(
+          "Workshops realizados",
+          String(r.workshopsRealizados),
+          primeiroMes(),
+        ),
+      ),
+    );
+    if (act)
+      caixa.appendChild(
+        el(
+          "section",
+          { class: "ad-activo" },
+          act.imagem
+            ? el("img", { src: act.imagem, alt: "", class: "ad-activo-img" })
+            : null,
+          el(
+            "div",
+            { class: "ad-activo-txt" },
+            el("span", { class: "ad-kpi-rot", text: "Activo no site" }),
+            el("h2", { text: act.tema || "(sem tema)" }),
+            el("p", {
+              text: [act.orador, SiteData.formatarData(act.data)]
+                .filter(Boolean)
+                .join(", "),
+            }),
+            estadoInscricoes(act),
+          ),
+          botao("Editar", "ad-btn-sec", function () {
+            abrirWorkshop(iAct);
+          }),
+        ),
+      );
+    caixa.appendChild(
+      el(
+        "div",
+        { class: "ad-cab-lista" },
+        el("h2", { text: "Últimos workshops" }),
+        botao("Ver todos", "ad-btn-leve", function () {
+          wsAberto = null;
+          mostrarTab("workshops");
+          window.scrollTo(0, 0);
+        }),
+      ),
+    );
+    listaWorkshops(caixa, indicesRecentes().slice(0, 4));
+  }
+
+  function listaWorkshops(caixa, indices) {
+    caixa.appendChild(
+      el(
+        "div",
+        { class: "ad-ws-legenda", "aria-hidden": "true" },
+        [
+          "N.º",
+          "Tema",
+          "Data",
+          "Participantes",
+          "Arrecadado",
+          "Inscrições",
+          "",
+        ].map(function (x) {
+          return el("span", { text: x });
+        }),
+      ),
+    );
+    indices.forEach(function (i) {
+      caixa.appendChild(cartaoWorkshop(i));
+    });
   }
 
   /* ----------------------------------------------------------
@@ -1229,6 +1404,7 @@
      ---------------------------------------------------------- */
   function renderWorkshops(caixa) {
     var ws = dados.workshops;
+    if (wsAberto !== null) return editarWorkshop(caixa, wsAberto);
 
     var topo = el(
       "div",
@@ -1268,64 +1444,125 @@
       el(
         "div",
         { class: "ad-ws-acoes" },
-        botao("Novo workshop", "ad-btn-prim", novoWorkshop, "fa-solid fa-plus"),
+        botao("Novo workshop", "ad-btn-esc", novoWorkshop, "fa-solid fa-plus"),
       ),
     );
     caixa.appendChild(topo);
 
-    ws.map(function (w, i) {
-      return i;
-    })
-      .sort(function (i, j) {
-        return (ws[j].numero || 0) - (ws[i].numero || 0);
-      })
-      .forEach(function (i) {
-        caixa.appendChild(cartaoWorkshop(i));
-      });
+    listaWorkshops(caixa, indicesRecentes());
   }
 
-  function etiquetas(w) {
-    var e = [];
-    if (w.id === dados.workshopActivo)
-      e.push(el("span", { class: "ad-etiq ad-etiq-verde", text: "Activo" }));
-    e.push(
-      el("span", {
-        class: "ad-etiq " + (w.inscricoes === "abertas" ? "ad-etiq-verde" : ""),
-        text: w.inscricoes === "abertas" ? "Inscrições abertas" : "Encerradas",
-      }),
-    );
-    var vm = numOuNull(w.valorMinimo);
-    e.push(
-      el("span", {
-        class: "ad-etiq ad-etiq-azul",
-        text: vm === 0 ? "Gratuito" : "Pago",
-      }),
-    );
-    return e;
+  function estadoInscricoes(w) {
+    var abertas = w.inscricoes === "abertas";
+    return el("span", {
+      class: "ad-estado-insc" + (abertas ? " ad-estado-on" : ""),
+      text: abertas ? "Inscrições abertas" : "Inscrições encerradas",
+    });
   }
 
   function cartaoWorkshop(i) {
     var w = dados.workshops[i];
-    var aberto = wsAberto === i;
-    var cab = el(
-      "button",
-      {
-        type: "button",
-        class: "ad-ws-cab",
-        "aria-expanded": String(aberto),
-        onclick: function () {
-          wsAberto = wsAberto === i ? null : i;
-          mostrarTab("workshops");
+    var abertas = w.inscricoes === "abertas";
+    return el(
+      "div",
+      { class: "ad-ws" },
+      el(
+        "button",
+        {
+          type: "button",
+          class: "ad-ws-cab",
+          onclick: function () {
+            abrirWorkshop(i);
+          },
         },
-      },
-      el("span", { class: "ad-ws-num", text: "#" + w.numero }),
-      el("span", { class: "ad-ws-tema", text: w.tema || "(sem tema)" }),
-      etiquetas(w),
-      icone(aberto ? "fa-solid fa-chevron-up" : "fa-solid fa-chevron-down"),
+        el("span", { class: "ad-ws-num", text: String(w.numero) }),
+        el(
+          "span",
+          { class: "ad-ws-tema" },
+          el("strong", { text: w.tema || "(sem tema)" }),
+          el("small", { text: w.orador || "" }),
+        ),
+        el("span", { class: "ad-ws-data", text: dataCurta(w.data) }),
+        el(
+          "span",
+          { class: "ad-ws-part" },
+          el("b", { text: String(w.participantes || 0) }),
+          el("span", { class: "ad-so-movel", text: " participantes" }),
+        ),
+        el("span", {
+          class: "ad-ws-kz",
+          text: SiteData.formatarKz(w.arrecadado || 0),
+        }),
+        el(
+          "span",
+          { class: "ad-ws-est" },
+          w.id === dados.workshopActivo
+            ? el("span", { class: "ad-etiq", text: "Activo" })
+            : null,
+          el("span", {
+            class: "ad-estado-insc" + (abertas ? " ad-estado-on" : ""),
+            text: abertas ? "Abertas" : "Encerradas",
+          }),
+        ),
+        icone("fa-solid fa-chevron-right"),
+      ),
     );
-    var cartao = el("div", { class: "ad-ws" }, cab);
-    if (aberto) cartao.appendChild(formWorkshop(i));
-    return cartao;
+  }
+
+  function dataCurta(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
+    return m ? m[3] + "/" + m[2] + "/" + m[1] : "Sem data";
+  }
+
+  function editarWorkshop(caixa, i) {
+    var w = dados.workshops[i];
+    caixa.appendChild(
+      el(
+        "div",
+        { class: "ad-voltar" },
+        botao(
+          "Todos os workshops",
+          "ad-btn-leve",
+          function () {
+            wsAberto = null;
+            mostrarTab("workshops");
+            window.scrollTo(0, 0);
+          },
+          "fa-solid fa-arrow-left",
+        ),
+        el("span", { id: "ad-ed-estado" }, estadoInscricoes(w)),
+      ),
+    );
+    var corpo = formWorkshop(i);
+    var n = Array.prototype.slice.call(corpo.children);
+    function sec(titulo, ajuda, nos) {
+      return el(
+        "section",
+        { class: "ad-sec" },
+        el(
+          "div",
+          { class: "ad-sec-t" },
+          el("h2", { text: titulo }),
+          ajuda ? el("p", { text: ajuda }) : null,
+        ),
+        el("div", { class: "ad-sec-c" }, nos),
+      );
+    }
+    [
+      sec("Sessão", "O que identifica o workshop.", [n[0]]),
+      sec("Data e inscrições", "", [n[1], n[2], n[3]]),
+      sec("Textos", "", [n[4], n[7]]),
+      sec("Imagem e vídeo", "", [n[5]]),
+      sec(
+        "Resultados",
+        "Preencha depois do workshop. Actualizam os números do site.",
+        [n[6]],
+      ),
+    ].forEach(function (x) {
+      corpo.appendChild(x);
+    });
+    if (n[8]) corpo.appendChild(n[8]);
+    caixa.appendChild(corpo);
   }
 
   function formWorkshop(i) {
@@ -1522,25 +1759,11 @@
   }
 
   function refrescarCab(i) {
-    // Actualiza só o cabeçalho (mantém o foco no formulário)
-    var cartoes = $("ad-paineis").querySelectorAll(".ad-ws");
-    var w = dados.workshops[i];
-    Array.prototype.forEach.call(cartoes, function (c) {
-      var num = c.querySelector(".ad-ws-num");
-      if (num && num.textContent === "#" + w.numero) {
-        var cab = c.querySelector(".ad-ws-cab");
-        Array.prototype.slice
-          .call(cab.querySelectorAll(".ad-etiq"))
-          .forEach(function (x) {
-            x.remove();
-          });
-        var seta = cab.querySelector("i");
-        etiquetas(w).forEach(function (x) {
-          cab.insertBefore(x, seta);
-        });
-        cab.querySelector(".ad-ws-tema").textContent = w.tema || "(sem tema)";
-      }
-    });
+    // Actualiza só o estado no cabeçalho (mantém o foco no formulário)
+    var e = $("ad-ed-estado");
+    if (!e) return;
+    e.textContent = "";
+    e.appendChild(estadoInscricoes(dados.workshops[i]));
   }
 
   function editorTopicos(i) {
@@ -1657,9 +1880,8 @@
   function novoWorkshop() {
     var w = Nucleo.novoWorkshop(dados);
     dados.workshops.push(w);
-    wsAberto = dados.workshops.length - 1;
     alterou();
-    mostrarTab("workshops");
+    abrirWorkshop(dados.workshops.length - 1);
     dizer(
       "Novo workshop criado (" +
         w.id +
@@ -3944,7 +4166,11 @@
     Sessao.sha = null;
     $("ad-sessao").hidden = true;
     $("ad-app").hidden = true;
+    $("ad-topo").hidden = true;
     $("ad-barra").hidden = true;
+    $("ad-tabs").textContent = "";
+    abrirMenu(false);
+    document.body.classList.add("ad-fora");
     $("ad-carregando").hidden = true;
     $("ad-erro-carga").hidden = true;
     $("ad-aviso-rascunho").hidden = true;
@@ -4012,6 +4238,7 @@
         Sessao.nome = r.nome;
         $("ad-login-senha").value = "";
         $("ad-login").hidden = true;
+        document.body.classList.remove("ad-fora");
         $("ad-sessao-nome").textContent = r.nome;
         $("ad-sessao").hidden = false;
         $("ad-carregando").hidden = false;
@@ -4257,6 +4484,7 @@
     $("ad-aviso-rascunho").hidden = true;
     $("ad-carregando").hidden = true;
     $("ad-app").hidden = false;
+    $("ad-topo").hidden = false;
     $("ad-barra").hidden = false;
     alterado = false;
     montarTabs();
@@ -4305,6 +4533,22 @@
     });
     $("ad-login-form").addEventListener("submit", entrar);
     $("ad-btn-sair").addEventListener("click", sair);
+    $("ad-btn-menu").addEventListener("click", function () {
+      abrirMenu(true);
+      $("ad-tab-" + tabActual).focus();
+    });
+    $("ad-veu").addEventListener("click", function () {
+      abrirMenu(false);
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (
+        ev.key === "Escape" &&
+        document.body.classList.contains("ad-menu-aberto")
+      ) {
+        abrirMenu(false);
+        $("ad-btn-menu").focus();
+      }
+    });
     $("ad-btn-validar").addEventListener("click", verificar);
     $("ad-btn-descarregar").addEventListener("click", descarregar);
     $("ad-btn-publicar").addEventListener("click", publicar);
