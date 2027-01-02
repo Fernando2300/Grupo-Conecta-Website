@@ -62,7 +62,7 @@
       }
     ],
     "whatsapp": "244935269451",
-    "email": "gconecta05angola@gmail.com",
+    "email": "workshops@gconecta.com",
     "valorMinimo": 500
   },
   "campanha": {
@@ -258,6 +258,20 @@
       "arrecadado": 9100,
       "mulheres": 8,
       "homens": 82
+    }
+  ],
+  "banners": [
+    {
+      "tipo": "principal",
+      "activo": true
+    },
+    {
+      "tipo": "workshop",
+      "activo": true
+    },
+    {
+      "tipo": "sacolas",
+      "activo": true
     }
   ]
 }
