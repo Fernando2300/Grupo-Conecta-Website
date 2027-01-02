@@ -12,7 +12,7 @@
      /tarefas              só o agendamento (cabeçalho x-chave-tarefas)
    GET /                   teste de vida
 
-   Segredos: RESEND_API_KEY; mais tarde WHATSAPP_TOKEN e WHATSAPP_NUMERO_ID.
+   Segredos: BREVO_API_KEY; mais tarde WHATSAPP_TOKEN e WHATSAPP_NUMERO_ID.
    Opcionais: ORIGENS, SITE_DADOS, WHATSAPP_VERSAO.
    Os interruptores do e-mail e do WhatsApp estão na tabela «definicoes».
    ============================================================ */
@@ -23,7 +23,7 @@ const env = (n: string, omissao = ""): string =>
 const BUCKET = "comprovativos";
 const MAX_FICHEIRO = 5 * 1024 * 1024;
 const MAX_CORPO = 10_000;
-const REMETENTE = "Workshops Conecta <workshops@gconecta.com>";
+const REMETENTE = { name: "Workshops Conecta", email: "workshops@gconecta.com" };
 const CONTACTO = "+244 935 269 451";
 const SITE = "https://workshops.gconecta.com";
 const TIPOS = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
@@ -319,30 +319,36 @@ function repetir(e: any, erro: string, esperar?: number): Resultado {
 }
 
 async function enviarEmail(e: any): Promise<Resultado> {
-  const chave = env("RESEND_API_KEY");
-  if (!chave) return repetir(e, "Falta o segredo RESEND_API_KEY", 3600);
+  const chave = env("BREVO_API_KEY");
+  if (!chave) return repetir(e, "Falta o segredo BREVO_API_KEY", 3600);
+  const m = emailConfirmacao(e);
   let r: Response;
   try {
-    r = await fetch("https://api.resend.com/emails", {
+    r = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
-      // A mesma chave durante 24 horas impede o Resend de enviar duas vezes
-      headers: { Authorization: "Bearer " + chave, "Content-Type": "application/json", "Idempotency-Key": "envio-" + e.id },
-      body: JSON.stringify({ from: REMETENTE, to: [e.email], reply_to: "workshops@gconecta.com", ...emailConfirmacao(e) }),
+      headers: { "api-key": chave, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        sender: REMETENTE, replyTo: REMETENTE, to: [{ email: e.email }],
+        subject: m.subject, htmlContent: m.html, textContent: m.text, tags: [e.modelo],
+        // A Brevo ignora a repetição da mesma chave durante 15 minutos
+        headers: { idempotencyKey: e.id },
+      }),
       signal: AbortSignal.timeout(20_000),
     });
-  } catch (x) {
-    return repetir(e, "Sem resposta do Resend: " + (x as Error).name);
+  } catch (_) {
+    // Pode ter chegado: repete-se só uma vez, dentro dos 15 minutos
+    return e.tentativas === 1 ? { estado: "pendente", erro: "Sem resposta da Brevo", esperar: 60 }
+      : { estado: "falhou", erro: "Sem resposta da Brevo: verificar se chegou" };
   }
   const c: any = await r.json().catch(() => ({}));
-  if (r.ok) return { estado: "enviado", id_externo: c.id };
-  const erro = `Resend ${r.status} ${c.name || ""}`.trim();
-  if (c.name === "daily_quota_exceeded") {
-    const agora = new Date();
-    const amanha = Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth(), agora.getUTCDate() + 1, 0, 5);
-    return repetir(e, erro, Math.ceil((amanha - agora.getTime()) / 1000));
-  }
-  if (r.status === 429 || r.status >= 500 || r.status === 401 || r.status === 403 || c.name === "concurrent_idempotent_requests")
-    return repetir(e, erro);
+  if (r.ok) return { estado: "enviado", id_externo: c.messageId };
+  const erro = `Brevo ${r.status} ${c.code || ""}`.trim();
+  // Repetição de um pedido que a Brevo já tinha aceitado
+  if (c.code === "duplicate_parameter") return { estado: "enviado", erro: "A Brevo já o tinha recebido" };
+  // Limite diário gasto: volta a tentar de 3 em 3 horas, até ao dia seguinte
+  if (r.status === 402 || c.code === "not_enough_credits") return repetir(e, erro, 10_800);
+  // Chave, conta por activar, IP recusado, excesso de pedidos ou avaria: não foi enviado
+  if (r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500) return repetir(e, erro);
   return { estado: "falhou", erro };
 }
 

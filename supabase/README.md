@@ -8,6 +8,7 @@ Esta pasta **não faz parte do site publicado** (o workflow do Pages deixa-a de 
 | `migrations/0002_funcoes.sql` | Funções da base de dados usadas pela Edge Function |
 | `migrations/0003_tarefas.sql` | Agendamento de 5 em 5 minutos (correr depois de publicar a função) |
 | `migrations/0004_telefone_partilhado.sql` | Permite várias pessoas com o mesmo telefone |
+| `migrations/0005_email_brevo.sql` | Limite diário e regra de repetição da Brevo |
 | `functions/inscricao/index.ts` | Edge Function única: inscrição, comprovativo, newsletter e tarefas |
 | `testes/` | Testes das permissões e da função, numa base PostgreSQL local |
 
@@ -31,4 +32,4 @@ Esta pasta **não faz parte do site publicado** (o workflow do Pages deixa-a de 
 Na tabela `definicoes`: `email_ligado`, `whatsapp_ligado` e `email_maximo_diario`. Ligar não envia as confirmações que ficaram «em espera».
 
 ## Segredos da função
-`RESEND_API_KEY`; para o WhatsApp, `WHATSAPP_TOKEN` e `WHATSAPP_NUMERO_ID`. Põem-se directamente no Supabase. A opção «Verify JWT» da função fica desligada.
+`BREVO_API_KEY`; para o WhatsApp, `WHATSAPP_TOKEN` e `WHATSAPP_NUMERO_ID`. Põem-se directamente no Supabase. A opção «Verify JWT» da função fica desligada.

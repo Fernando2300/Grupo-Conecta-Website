@@ -1,4 +1,4 @@
-// Corre a função real contra uma base PostgreSQL real; Storage, Resend, Meta e site.json simulados.
+// Corre a função real contra uma base PostgreSQL real; Storage, Brevo, Meta e site.json simulados.
 import pg from "pg";
 const db = new pg.Pool({ host: process.env.PGHOST, database: "t3", user: "postgres" });
 const q = async (s, a) => (await db.query(s, a)).rows;
@@ -11,7 +11,7 @@ const ambiente = { SUPABASE_URL: "http://sb", SUPABASE_SECRET_KEYS: '{"default":
 const site = { workshopActivo: "ws9", pagamento: { valorMinimo: 500 }, workshops: [
   { id: "ws8", numero: 8, tema: "Antigo", inscricoes: "encerradas", valorMinimo: 0 },
   { id: "ws9", numero: 9, tema: "Tema <TESTE> & mais", orador: "Orador Teste", data: "2099-01-10", horaInicio: "16:00", horaFim: "17:50", inscricoes: "abertas", valorMinimo: 0 }] };
-let siteEmBaixo = false, resend = () => J({ id: "re_" + Math.random() }), meta = () => J({ messages: [{ id: "wamid." + Math.random() }] });
+let siteEmBaixo = false, brevo = () => J({ messageId: "<" + Math.random() + ">" }, 201), meta = () => J({ messages: [{ id: "wamid." + Math.random() }] });
 const ficheiros = new Map(), pedidos = [], adiados = [];
 const FN = { consumir_limite: 1 };
 globalThis.Deno = { env: { get: (k) => ambiente[k] }, serve: () => {} };
@@ -36,7 +36,7 @@ globalThis.fetch = async (url, o = {}) => {
     const b = ficheiros.get(p.replace("object/comprovativos/", "")); return b ? new Response(b) : J({}, 400);
   }
   pedidos.push({ host: u.host, h, corpo: JSON.parse(o.body) });
-  return u.host === "api.resend.com" ? resend() : meta();
+  return u.host === "api.brevo.com" ? brevo() : meta();
 };
 console.error = () => {};
 const { tratar } = await import("../functions/inscricao/index.ts");
@@ -87,30 +87,36 @@ ok("tipo ou tamanho errado", (await pedir("/ficheiro", { workshop: "ws9", tipo: 
 const externos = (h) => pedidos.filter((p) => p.host === h);
 b = base({ canal: "email", email: "Teste@Example.com" }); await pedir("", b);
 ok("desligado: nada sai, fica em espera", pedidos.length === 0 && (await estadoDe(b.pedido_id)) === "em_espera");
-await q("update public.definicoes set valor='true' where chave='email_ligado'"); ambiente.RESEND_API_KEY = "x";
+await q("update public.definicoes set valor='true' where chave='email_ligado'"); ambiente.BREVO_API_KEY = "x";
 b = base({ canal: "email", email: "a@example.com" }); await pedir("", b);
 ok("faltam dados do workshop: grava e espera", pedidos.length === 0 && (await estadoDe(b.pedido_id)) === "pendente");
 await q("update public.workshops set edicao='4.ª Edição',moderacao='Moderação Teste',formato='Online (Zoom)',participacao='Gratuita',hora_entrada='15:30' where id='ws9'");
 const corre = (k) => pedir("/tarefas", {}, k ? { "x-chave-tarefas": k } : {});
 ok("tarefas recusam visitante", (await corre()).s === 401 && (await corre("errada")).s === 401 && pedidos.length === 0);
 r = await corre("chave-de-teste"); ok("dados completos: a tarefa envia o que esperava", r.c.emails === 1 && (await estadoDe(b.pedido_id)) === "enviado", r);
-let m = externos("api.resend.com")[0];
-ok("e-mail certo e sem HTML injectado", m.corpo.to[0] === "a@example.com" && m.corpo.html.includes("Tema &#60;TESTE&#62; &#38; mais") && m.corpo.text.includes("10 de Janeiro de 2099") && m.corpo.text.includes("16h00 - 17h50") && !/undefined|null/.test(m.corpo.html + m.corpo.text + m.corpo.subject));
-ok("chave que impede repetição no Resend", m.h.get("idempotency-key")?.startsWith("envio-"));
-await corre("chave-de-teste"); ok("correr outra vez não reenvia", externos("api.resend.com").length === 1);
-resend = () => J({ name: "internal" }, 500); b = base({ canal: "email", email: "b@example.com" }); r = await pedir("", b);
-ok("Resend em baixo: inscrição gravada, envio repete-se", r.s === 200 && (await estadoDe(b.pedido_id)) === "pendente");
-resend = () => J({ name: "daily_quota_exceeded" }, 429); await q("update public.envios set proxima_em=now() where estado='pendente'"); await corre("chave-de-teste");
-ok("quota do dia: espera pela meia-noite UTC", await um("select bool_and(proxima_em > date_trunc('day', now() at time zone 'utc') at time zone 'utc' + interval '1 day') from public.envios where estado='pendente'"));
-resend = () => J({ name: "validation_error" }, 422); b = base({ canal: "email", email: "c@example.com" }); await pedir("", b);
+let m = externos("api.brevo.com")[0];
+ok("e-mail certo e sem HTML injectado", m.corpo.to[0].email === "a@example.com" && m.corpo.sender.email === "workshops@gconecta.com" && m.corpo.htmlContent.includes("Tema &#60;TESTE&#62; &#38; mais") && m.corpo.textContent.includes("10 de Janeiro de 2099") && m.corpo.textContent.includes("16h00 - 17h50") && !/undefined|null/.test(m.corpo.htmlContent + m.corpo.textContent + m.corpo.subject));
+ok("chave que impede repetição na Brevo", /^[0-9a-f-]{36}$/.test(m.corpo.headers.idempotencyKey));
+await corre("chave-de-teste"); ok("correr outra vez não reenvia", externos("api.brevo.com").length === 1);
+brevo = () => J({ name: "internal" }, 500); b = base({ canal: "email", email: "b@example.com" }); r = await pedir("", b);
+ok("Brevo em baixo: inscrição gravada, envio repete-se", r.s === 200 && (await estadoDe(b.pedido_id)) === "pendente");
+brevo = () => J({ name: "" , code: "not_enough_credits" }, 400); await q("update public.envios set proxima_em=now() where estado='pendente'"); await corre("chave-de-teste");
+ok("limite do dia: volta a tentar 3 horas depois", await um("select bool_and(proxima_em > now() + interval '170 minutes') from public.envios where estado='pendente'"));
+brevo = () => J({ code: "invalid_parameter" }, 400); b = base({ canal: "email", email: "c@example.com" }); await pedir("", b);
 ok("erro definitivo: falhou", (await estadoDe(b.pedido_id)) === "falhou");
-resend = () => J({ id: "re_" + Math.random() });
+brevo = () => J({ messageId: "<" + Math.random() + ">" }, 201);
 const bs = []; for (let i = 0; i < 4; i++) { bs.push(base({ canal: "email", email: "mesmo@example.com" })); r = await pedir("", bs[i]); }
 ok("4.ª confirmação para o mesmo e-mail fica retida, inscrição gravada", r.s === 200 && (await estadoDe(bs[2].pedido_id)) === "enviado" && (await estadoDe(bs[3].pedido_id)) === "em_espera");
 await q("update public.definicoes set valor='1' where chave='email_maximo_diario'"); b = base({ canal: "email", email: "d@example.com" }); await pedir("", b);
 ok("máximo diário respeitado", (await estadoDe(b.pedido_id)) === "pendente"); await q("update public.definicoes set valor='80' where chave='email_maximo_diario'");
 await q("update public.envios set estado='a_enviar', reservado_em=now()-interval '15 minutes' where inscricao_id=(select id from public.inscricoes where pedido_id=$1)", [b.pedido_id]); await corre("chave-de-teste");
-ok("envio interrompido é recuperado", (await estadoDe(b.pedido_id)) === "enviado");
+ok("envio interrompido: assinalado, não se repete sozinho", (await estadoDe(b.pedido_id)) === "falhou");
+brevo = () => { throw new TypeError("rede"); }; b = base({ canal: "email", email: "e@example.com" }); await pedir("", b); const e1 = await estadoDe(b.pedido_id);
+await q("update public.envios set proxima_em=now() where erro='Sem resposta da Brevo'"); await corre("chave-de-teste");
+ok("Brevo sem resposta: repete uma vez e depois assinala", e1 === "pendente" && (await estadoDe(b.pedido_id)) === "falhou", e1); brevo = () => J({ messageId: "x" + Math.random() }, 201);
+brevo = () => { throw new TypeError("rede"); }; b = base({ canal: "email", email: "f@example.com" }); await pedir("", b);
+brevo = () => J({ code: "duplicate_parameter" }, 400); await q("update public.envios set proxima_em=now() where erro='Sem resposta da Brevo'"); await corre("chave-de-teste");
+ok("repetição já recebida pela Brevo conta como enviada", (await estadoDe(b.pedido_id)) === "enviado"); brevo = () => J({ messageId: "y" + Math.random() }, 201);
 ok("WhatsApp nunca contactado até aqui", externos("graph.facebook.com").length === 0);
 await q("update public.definicoes set valor='true' where chave='whatsapp_ligado'"); Object.assign(ambiente, { WHATSAPP_TOKEN: "x", WHATSAPP_NUMERO_ID: "1" });
 await corre("chave-de-teste"); ok("ligar não dispara as confirmações antigas", externos("graph.facebook.com").length === 0);
